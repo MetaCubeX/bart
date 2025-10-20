@@ -19,9 +19,9 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/allot"
-	"github.com/gaissmai/bart/internal/art"
-	"github.com/gaissmai/bart/internal/bitset"
+	"github.com/metacubex/bart/internal/allot"
+	"github.com/metacubex/bart/internal/art"
+	"github.com/metacubex/bart/internal/bitset"
 )
 
 type _NODE_TYPE[V any] struct {

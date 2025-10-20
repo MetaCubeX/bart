@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/nodes"
+	"github.com/metacubex/bart/internal/nodes"
 )
 
 func (t *Table[V]) sizeUpdate(is4 bool, delta int) {

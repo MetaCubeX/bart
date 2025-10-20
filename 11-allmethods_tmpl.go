@@ -20,7 +20,7 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/nodes"
+	"github.com/metacubex/bart/internal/nodes"
 )
 
 type _NODE_TYPE[V any] struct{}

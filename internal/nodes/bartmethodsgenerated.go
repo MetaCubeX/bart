@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/allot"
-	"github.com/gaissmai/bart/internal/art"
+	"github.com/metacubex/bart/internal/allot"
+	"github.com/metacubex/bart/internal/art"
 )
 
 // Insert inserts a network prefix and its associated value into the

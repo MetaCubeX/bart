@@ -1,9 +1,9 @@
 ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/gaissmai/bart)
-[![Go Reference](https://pkg.go.dev/badge/github.com/gaissmai/bart.svg)](https://pkg.go.dev/github.com/gaissmai/bart#section-documentation)
+[![Go Reference](https://pkg.go.dev/badge/github.com/metacubex/bart.svg)](https://pkg.go.dev/github.com/metacubex/bart#section-documentation)
 [![Mentioned in Awesome Go](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/avelino/awesome-go)
-[![CI](https://github.com/gaissmai/bart/actions/workflows/go.yml/badge.svg)](https://github.com/gaissmai/bart/actions/workflows/go.yml)
+[![CI](https://github.com/metacubex/bart/actions/workflows/go.yml/badge.svg)](https://github.com/metacubex/bart/actions/workflows/go.yml)
 [![Coverage Status](https://coveralls.io/repos/github/gaissmai/bart/badge.svg)](https://coveralls.io/github/gaissmai/bart)
-[![Go Report Card](https://goreportcard.com/badge/github.com/gaissmai/bart)](https://goreportcard.com/report/github.com/gaissmai/bart)
+[![Go Report Card](https://goreportcard.com/badge/github.com/metacubex/bart)](https://goreportcard.com/report/github.com/metacubex/bart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://stand-with-ukraine.pp.ua)
 
@@ -58,7 +58,7 @@ package main
 import (
   "net/netip"
 
-  "github.com/gaissmai/bart"
+  "github.com/metacubex/bart"
 )
 
 var a = netip.MustParseAddr
@@ -199,7 +199,7 @@ its methods from the common API when it comes to the payload, since *Lite*
 has no payload.
 
 ```go
-import "github.com/gaissmai/bart"
+import "github.com/metacubex/bart"
 
 type Table[V any] struct {
   // Has unexported fields.
@@ -267,7 +267,7 @@ Internet routing table with random IP address probes:
 $ GOAMD64=v3 go test -run=xxx -bench=FullFastM/Lookup$ -cpu=1
 goos: linux
 goarch: amd64
-pkg: github.com/gaissmai/bart
+pkg: github.com/metacubex/bart
 cpu: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
 BenchmarkFullFastMatch4/Lookup           124476082          9.63 ns/op
 BenchmarkFullFastMatch6/Lookup           91032597          13.20 ns/op

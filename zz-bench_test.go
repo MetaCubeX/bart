@@ -12,8 +12,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/gaissmai/bart/internal/nodes"
-	"github.com/gaissmai/bart/internal/tests/random"
+	"github.com/metacubex/bart/internal/nodes"
+	"github.com/metacubex/bart/internal/tests/random"
 )
 
 // roundFloat64 to 2 decimal places

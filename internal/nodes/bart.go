@@ -4,8 +4,8 @@
 package nodes
 
 import (
-	"github.com/gaissmai/bart/internal/lpm"
-	"github.com/gaissmai/bart/internal/sparse"
+	"github.com/metacubex/bart/internal/lpm"
+	"github.com/metacubex/bart/internal/sparse"
 )
 
 // BartNode is a trie level BartNode in the multibit routing table.
