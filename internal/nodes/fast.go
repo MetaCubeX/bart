@@ -4,8 +4,6 @@
 package nodes
 
 import (
-	"iter"
-
 	"github.com/gaissmai/bart/internal/bitset"
 	"github.com/gaissmai/bart/internal/lpm"
 )
@@ -87,7 +85,7 @@ func (n *FastNode[V]) MustGetChild(addr uint8) any {
 
 // AllChildren returns an iterator over all child nodes.
 // Each iteration yields the child's address (uint8) and the child node (any).
-func (n *FastNode[V]) AllChildren() iter.Seq2[uint8, any] {
+func (n *FastNode[V]) AllChildren() func(yield func(addr uint8, child any) bool) {
 	return func(yield func(addr uint8, child any) bool) {
 		var buf [256]uint8
 		for _, addr := range n.Children.AsSlice(&buf) {
@@ -176,7 +174,7 @@ func (n *FastNode[V]) MustGetPrefix(idx uint8) V {
 
 // AllIndices returns an iterator over all prefix entries.
 // Each iteration yields the prefix index (uint8) and its associated value (V).
-func (n *FastNode[V]) AllIndices() iter.Seq2[uint8, V] {
+func (n *FastNode[V]) AllIndices() func(yield func(uint8, V) bool) {
 	return func(yield func(uint8, V) bool) {
 		var buf [256]uint8
 		for _, idx := range n.Prefixes.AsSlice(&buf) {
@@ -316,7 +314,7 @@ func (n *FastNode[V]) CloneFlat(cloneFn CloneFunc[V]) *FastNode[V] {
 	// it's a clone of the prefixes ...
 	// but the allot algorithm makes it more difficult
 	// see also insertPrefix
-	for idx, val := range n.AllIndices() {
+	n.AllIndices()(func(idx uint8, val V) bool {
 		newValPtr := new(V)
 
 		if cloneFn == nil {
@@ -327,10 +325,11 @@ func (n *FastNode[V]) CloneFlat(cloneFn CloneFunc[V]) *FastNode[V] {
 
 		oldValPtr := c.Prefixes.Items[idx] // likely nil initially
 		c.allot(idx, oldValPtr, newValPtr)
-	}
+		return true
+	})
 
 	// flat clone of the children
-	for addr, kidAny := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, kidAny any) bool {
 		switch kid := kidAny.(type) {
 		case *FastNode[V]:
 			// link with new *any pointer
@@ -347,7 +346,8 @@ func (n *FastNode[V]) CloneFlat(cloneFn CloneFunc[V]) *FastNode[V] {
 		default:
 			panic("logic error, wrong node type")
 		}
-	}
+		return true
+	})
 
 	return c
 }
@@ -363,13 +363,14 @@ func (n *FastNode[V]) CloneRec(cloneFn CloneFunc[V]) *FastNode[V] {
 	c := n.CloneFlat(cloneFn)
 
 	// Recursively clone all child nodes of type *FastNode[V]
-	for addr, kidAny := range c.AllChildren() {
+	c.AllChildren()(func(addr uint8, kidAny any) bool {
 		switch kid := kidAny.(type) {
 		case *FastNode[V]:
 			nodeAny := any(kid.CloneRec(cloneFn))
 			c.Children.Items[addr] = &nodeAny
 		}
-	}
+		return true
+	})
 
 	return c
 }

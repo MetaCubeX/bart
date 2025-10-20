@@ -6,7 +6,7 @@ package nodes
 import (
 	"bytes"
 	"net/netip"
-	"slices"
+	"sort"
 	"strings"
 	"testing"
 
@@ -196,9 +196,10 @@ func TestFastNode_Iterators(t *testing.T) {
 
 	// AllIndices: verify yielded values
 	m := map[uint8]int{}
-	for idx, val := range n.AllIndices() {
+	n.AllIndices()(func(idx uint8, val int) bool {
 		m[idx] = val
-	}
+		return true
+	})
 	for _, idx := range indices {
 		want := int(idx) * 10
 		if m[idx] != want {
@@ -213,12 +214,13 @@ func TestFastNode_Iterators(t *testing.T) {
 	}
 
 	count := 0
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		count++
 		if child == nil {
 			t.Error("AllChildren yielded nil child")
 		}
-	}
+		return true
+	})
 	if count != len(addrs) {
 		t.Errorf("AllChildren count=%d, want %d", count, len(addrs))
 	}
@@ -531,7 +533,9 @@ func TestFastNode_AllRec_and_AllRecSorted(t *testing.T) {
 		sorted = append(sorted, p)
 		return true
 	})
-	if !slices.IsSortedFunc(sorted, CmpPrefix) {
+	if !sort.SliceIsSorted(sorted, func(i, j int) bool {
+		return LessPrefix(sorted[i], sorted[j])
+	}) {
 		t.Fatalf("AllRecSorted not sorted: %v", sorted)
 	}
 }
@@ -764,7 +768,7 @@ func TestFastNode_OverlapsChildrenIn_BitsetPath(t *testing.T) {
 
 	n.InsertPrefix(1, 100)
 
-	for i := range uint8(20) {
+	for i := uint8(0); i < 20; i++ {
 		child := &FastNode[int]{}
 		child.InsertPrefix(1, int(i))
 		o.InsertChild(i, child)

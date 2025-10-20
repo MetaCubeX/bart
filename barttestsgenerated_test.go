@@ -7,12 +7,13 @@ package bart
 
 import (
 	"encoding/json"
-	"math/rand/v2"
+	"math/rand"
+
 	"net/netip"
-	"slices"
 	"strings"
 	"testing"
 
+	"github.com/gaissmai/bart/internal/slices"
 	"github.com/gaissmai/bart/internal/tests/golden"
 	"github.com/gaissmai/bart/internal/tests/random"
 )
@@ -23,9 +24,10 @@ import (
 func (t *Table[V]) flatSorted() golden.Table[V] {
 	var flat golden.Table[V]
 
-	for p, v := range t.AllSorted() {
+	t.AllSorted()(func(p netip.Prefix, v V) bool {
 		flat = append(flat, golden.TableItem[V]{Pfx: p, Val: v})
-	}
+		return true
+	})
 
 	return flat
 }
@@ -172,7 +174,7 @@ func TestTableContainsCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	gold := new(golden.Table[int])
@@ -183,7 +185,7 @@ func TestTableContainsCompare_Table(t *testing.T) {
 		tbl.Insert(p, i)
 	}
 
-	for range n {
+	for i := 0; i < n; i++ {
 		ip := random.IP(prng)
 
 		_, goldOK := gold.Lookup(ip)
@@ -202,7 +204,7 @@ func TestTableLookupCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	gold := new(golden.Table[int])
@@ -213,7 +215,7 @@ func TestTableLookupCompare_Table(t *testing.T) {
 		tbl.Insert(pfx, i)
 	}
 
-	for range n {
+	for i := 0; i < n; i++ {
 		ip := random.IP(prng)
 
 		goldVal, goldOK := gold.Lookup(ip)
@@ -317,7 +319,7 @@ func TestTableLookupPrefixCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	gold := new(golden.Table[int])
@@ -327,7 +329,7 @@ func TestTableLookupPrefixCompare_Table(t *testing.T) {
 		tbl.Insert(pfx, i)
 	}
 
-	for range n {
+	for i := 0; i < n; i++ {
 		pfx := random.Prefix(prng)
 
 		goldVal, goldOK := gold.LookupPrefix(pfx)
@@ -353,7 +355,7 @@ func TestTableLookupPrefixLPMCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	gold := new(golden.Table[int])
@@ -363,7 +365,7 @@ func TestTableLookupPrefixLPMCompare_Table(t *testing.T) {
 		tbl.Insert(pfx, i)
 	}
 
-	for range n {
+	for i := 0; i < n; i++ {
 		pfx := random.Prefix(prng)
 
 		goldLPM, goldVal, goldOK := gold.LookupPrefixLPM(pfx)
@@ -394,10 +396,10 @@ func TestTableInsertShuffled_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs2 := slices.Clone(pfxs)
 		prng.Shuffle(len(pfxs2), func(i, j int) { pfxs2[i], pfxs2[j] = pfxs2[j], pfxs2[i] })
 
@@ -429,10 +431,10 @@ func TestTableInsertPersistShuffled_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs2 := slices.Clone(pfxs)
 		prng.Shuffle(len(pfxs2), func(i, j int) { pfxs2[i], pfxs2[j] = pfxs2[j], pfxs2[i] })
 
@@ -467,14 +469,14 @@ func TestTableDeleteCompare_Table(t *testing.T) {
 
 	var (
 		n            = workLoadN()
-		prng         = rand.New(rand.NewPCG(42, 42))
+		prng         = rand.New(rand.NewSource(42))
 		numPrefixes  = n // total prefixes to insert (test deletes 50% of them)
 		numPerFamily = numPrefixes / 2
 		deleteCut    = numPerFamily / 2
 		probes       = 3
 	)
 
-	for range probes {
+	for i := 0; i < probes; i++ {
 		all4 := random.RealWorldPrefixes4(prng, numPerFamily)
 		all6 := random.RealWorldPrefixes6(prng, numPerFamily)
 
@@ -519,7 +521,7 @@ func TestTableDeleteShuffled_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	var (
 		numPrefixes  = n // prefixes to insert (test deletes 50% of them)
@@ -527,7 +529,7 @@ func TestTableDeleteShuffled_Table(t *testing.T) {
 		deleteCut    = numPerFamily / 2
 	)
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		all4 := random.RealWorldPrefixes4(prng, numPerFamily)
 		all6 := random.RealWorldPrefixes6(prng, numPerFamily)
 
@@ -573,7 +575,7 @@ func TestTableDeleteIsReverseOfInsert_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	// Insert n prefixes, then delete those same prefixes in reverse
 	// order. Each deletion should exactly undo the internal structure
 	// changes that each insert did.
@@ -603,11 +605,11 @@ func TestTableDeleteIsReverseOfInsert_Table(t *testing.T) {
 
 func TestTableDeleteButOne_Table(t *testing.T) {
 	t.Parallel()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	// Insert n prefixes, then delete all but one
 	n := workLoadN()
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 
 		tbl := new(Table[any])
 		prefixes := random.RealWorldPrefixes(prng, n)
@@ -648,7 +650,7 @@ func TestTableDeleteButOne_Table(t *testing.T) {
 
 func TestTableGet_Table(t *testing.T) {
 	t.Parallel()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfx := random.Prefix(prng)
 
 	tests := []struct {
@@ -708,7 +710,7 @@ func TestTableGetCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	gold := new(golden.Table[string])
@@ -802,9 +804,10 @@ func TestTableModifySemantics_Table(t *testing.T) {
 
 		// Check the final state of the table using Get, compares expected and actual table
 		got := make(map[netip.Prefix]int, len(tt.finalData))
-		for pfx, val := range tbl.All() {
+		tbl.All()(func(pfx netip.Prefix, val int) bool {
 			got[pfx] = val
-		}
+			return true
+		})
 		if len(got) != len(tt.finalData) {
 			t.Fatalf("[%s] final table size mismatch: got %d, want %d", tt.name, len(got), len(tt.finalData))
 		}
@@ -922,7 +925,7 @@ func TestTableModifyCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	gold := new(golden.Table[int])
@@ -977,7 +980,7 @@ func TestTableModifyPersistCompare_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	mut := new(Table[int])
@@ -1011,7 +1014,7 @@ func TestTableModifyShuffled_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	var (
 		numPrefixes  = n // prefixes to insert (test deletes 50% of them)
@@ -1019,7 +1022,7 @@ func TestTableModifyShuffled_Table(t *testing.T) {
 		deleteCut    = numPerFamily / 2
 	)
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		all4 := random.RealWorldPrefixes4(prng, numPerFamily)
 		all6 := random.RealWorldPrefixes6(prng, numPerFamily)
 
@@ -1069,7 +1072,7 @@ func TestTableModifyPersistShuffled_Table(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	var (
 		numPrefixes  = n // prefixes to insert (test deletes 50% of them)
@@ -1077,7 +1080,7 @@ func TestTableModifyPersistShuffled_Table(t *testing.T) {
 		deleteCut    = numPerFamily / 2
 	)
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		all4 := random.RealWorldPrefixes4(prng, numPerFamily)
 		all6 := random.RealWorldPrefixes6(prng, numPerFamily)
 
@@ -1201,9 +1204,9 @@ func TestTableUnionCompare_Table(t *testing.T) {
 	t.Parallel()
 
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 3 {
+	for i := 0; i < 3; i++ {
 		pfxs := random.RealWorldPrefixes(prng, n)
 
 		gold := new(golden.Table[string])
@@ -1248,11 +1251,11 @@ func TestTableUnionCompare_Table(t *testing.T) {
 
 func TestTableUnionPersistCompare_Table(t *testing.T) {
 	t.Parallel()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	n := workLoadN()
 
-	for range 3 {
+	for i := 0; i < 3; i++ {
 		pfxs := random.RealWorldPrefixes(prng, n)
 
 		gold := new(golden.Table[int])
@@ -1299,7 +1302,7 @@ func TestTableClone_Table(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	var tbl *Table[int]
@@ -1524,7 +1527,7 @@ func TestTableSize_Table(t *testing.T) {
 	t.Parallel()
 
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	tbl := new(Table[any])
 	if tbl.Size() != 0 {
@@ -1563,13 +1566,15 @@ func TestTableSize_Table(t *testing.T) {
 	var allCount4 int
 	var allCount6 int
 
-	for range tbl.AllSorted4() {
+	tbl.AllSorted4()(func(prefix netip.Prefix, a any) bool {
 		allCount4++
-	}
+		return true
+	})
 
-	for range tbl.AllSorted6() {
+	tbl.AllSorted6()(func(prefix netip.Prefix, a any) bool {
 		allCount6++
-	}
+		return true
+	})
 
 	if allCount4 != tbl.Size4() {
 		t.Errorf("Size4: want: %d, got: %d", allCount4, tbl.Size4())
@@ -1585,7 +1590,7 @@ func TestTableAll_Table(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
 	tbl := new(Table[string])
@@ -1599,26 +1604,29 @@ func TestTableAll_Table(t *testing.T) {
 	gotPrefixes := make([]netip.Prefix, 0, n)
 	gotValues := make([]string, 0, n)
 
-	for pfx, val := range tbl.All() {
+	tbl.All()(func(pfx netip.Prefix, val string) bool {
 		gotPrefixes = append(gotPrefixes, pfx)
 		gotValues = append(gotValues, val)
-	}
+		return true
+	})
 
 	// Collect all prefixes from All4 and All6
 	got4Prefixes := make([]netip.Prefix, 0, n)
 	got4Values := make([]string, 0, n)
 
-	for pfx, val := range tbl.All4() {
+	tbl.All4()(func(pfx netip.Prefix, val string) bool {
 		got4Prefixes = append(got4Prefixes, pfx)
 		got4Values = append(got4Values, val)
-	}
+		return true
+	})
 
 	got6Prefixes := make([]netip.Prefix, 0, n)
 	got6Values := make([]string, 0, n)
-	for pfx, val := range tbl.All6() {
+	tbl.All6()(func(pfx netip.Prefix, val string) bool {
 		got6Prefixes = append(got6Prefixes, pfx)
 		got6Values = append(got6Values, val)
-	}
+		return true
+	})
 
 	// Verify we got exactly the same number of prefixes
 	if len(gotPrefixes) != len(pfxs) {
@@ -1740,9 +1748,10 @@ func TestTableAllSorted_Table(t *testing.T) {
 
 			// Collect sorted results
 			var actualOrder []string
-			for pfx := range tbl.AllSorted() {
+			tbl.AllSorted()(func(pfx netip.Prefix, i int) bool {
 				actualOrder = append(actualOrder, pfx.String())
-			}
+				return true
+			})
 
 			// Verify the order matches expected
 			if len(actualOrder) != len(tc.expected) {
@@ -1751,15 +1760,17 @@ func TestTableAllSorted_Table(t *testing.T) {
 
 			// Collect sorted 4 results
 			var actual4Order []string
-			for pfx := range tbl.AllSorted4() {
+			tbl.AllSorted4()(func(pfx netip.Prefix, i int) bool {
 				actual4Order = append(actual4Order, pfx.String())
-			}
+				return true
+			})
 
 			// Collect sorted 6 results
 			var actual6Order []string
-			for pfx := range tbl.AllSorted6() {
+			tbl.AllSorted6()(func(pfx netip.Prefix, i int) bool {
 				actual6Order = append(actual6Order, pfx.String())
-			}
+				return true
+			})
 
 			if !slices.Equal(slices.Concat(actual4Order, actual6Order), actualOrder) {
 				t.Fatalf("%s: Prefixes: AllSorted4 + AllSorted6 != AllSorted", tc.name)
@@ -1787,9 +1798,10 @@ func TestTableSubnets_Table(t *testing.T) {
 		tbl := new(Table[string])
 		pfx := mpp("::1/128")
 
-		for range tbl.Subnets(pfx) {
+		tbl.Subnets(pfx)(func(prefix netip.Prefix, s string) bool {
 			t.Errorf("empty table, must not range over")
-		}
+			return true
+		})
 	})
 
 	t.Run("invalid prefix", func(t *testing.T) {
@@ -1797,9 +1809,10 @@ func TestTableSubnets_Table(t *testing.T) {
 		pfx := mpp("::1/128")
 		val := "foo"
 		tbl.Insert(pfx, val)
-		for range tbl.Subnets(zeroPfx) {
+		tbl.Subnets(zeroPfx)(func(prefix netip.Prefix, s string) bool {
 			t.Errorf("invalid prefix, must not range over")
-		}
+			return true
+		})
 	})
 
 	t.Run("identity", func(t *testing.T) {
@@ -1808,7 +1821,7 @@ func TestTableSubnets_Table(t *testing.T) {
 		val := "foo"
 		tbl.Insert(pfx, val)
 
-		for p, v := range tbl.Subnets(pfx) {
+		tbl.Subnets(pfx)(func(p netip.Prefix, v string) bool {
 			if p != pfx {
 				t.Errorf("Subnet(%v), got: %v, want: %v", pfx, p, pfx)
 			}
@@ -1819,12 +1832,13 @@ func TestTableSubnets_Table(t *testing.T) {
 					t.Errorf("Subnet(%v), got: %v, want: %v", pfx, v, val)
 				}
 			}
-		}
+			return true
+		})
 	})
 
 	t.Run("default gateway", func(t *testing.T) {
 		n := workLoadN()
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 
 		want4 := n - n/2
 		want6 := n + n/2
@@ -1840,16 +1854,18 @@ func TestTableSubnets_Table(t *testing.T) {
 		// default gateway v4 covers all v4 prefixes in table
 		dg4 := mpp("0.0.0.0/0")
 		got4 := 0
-		for range tbl.Subnets(dg4) {
+		tbl.Subnets(dg4)(func(prefix netip.Prefix, i int) bool {
 			got4++
-		}
+			return true
+		})
 
 		// default gateway v6 covers all v6 prefixes in table
 		dg6 := mpp("::/0")
 		got6 := 0
-		for range tbl.Subnets(dg6) {
+		tbl.Subnets(dg6)(func(prefix netip.Prefix, i int) bool {
 			got6++
-		}
+			return true
+		})
 
 		if got4 != want4 {
 			t.Errorf("Subnets v4, want: %d, got: %d", want4, got4)
@@ -1863,7 +1879,7 @@ func TestTableSubnets_Table(t *testing.T) {
 func TestTableSubnetsCompare_Table(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	pfxs := random.RealWorldPrefixes(prng, n)
 
@@ -1876,14 +1892,16 @@ func TestTableSubnetsCompare_Table(t *testing.T) {
 	}
 
 	for _, pfx := range random.RealWorldPrefixes(prng, n) {
+		pfx := pfx
 		t.Run("subtest", func(t *testing.T) {
 			t.Parallel()
 
 			gotGold := gold.Subnets(pfx)
 			gotTbl := []netip.Prefix{}
-			for pfx := range tbl.Subnets(pfx) {
+			tbl.Subnets(pfx)(func(pfx netip.Prefix, i int) bool {
 				gotTbl = append(gotTbl, pfx)
-			}
+				return true
+			})
 			if !slices.Equal(gotGold, gotTbl) {
 				t.Fatalf("Subnets(%q) = %v, want %v", pfx, gotTbl, gotGold)
 			}
@@ -1925,7 +1943,7 @@ func TestTableSupernetsEdgeCase_Table(t *testing.T) {
 		val := "foo"
 		tbl.Insert(pfx, val)
 
-		for p, v := range tbl.Supernets(pfx) {
+		tbl.Supernets(pfx)(func(p netip.Prefix, v string) bool {
 			if p != pfx {
 				t.Errorf("Supernets(%v), got: %v, want: %v", pfx, p, pfx)
 			}
@@ -1936,7 +1954,8 @@ func TestTableSupernetsEdgeCase_Table(t *testing.T) {
 					t.Errorf("Supernets(%v), got: %v, want: %v", pfx, v, val)
 				}
 			}
-		}
+			return true
+		})
 	})
 }
 
@@ -1944,7 +1963,7 @@ func TestTableSupernetsCompare_Table(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	pfxs := random.RealWorldPrefixes(prng, n)
 
@@ -1957,14 +1976,16 @@ func TestTableSupernetsCompare_Table(t *testing.T) {
 	}
 
 	for _, pfx := range random.RealWorldPrefixes(prng, n) {
+		pfx := pfx
 		t.Run("subtest", func(t *testing.T) {
 			t.Parallel()
 			gotGold := gold.Supernets(pfx)
 			gotTbl := []netip.Prefix{}
 
-			for p := range tbl.Supernets(pfx) {
+			tbl.Supernets(pfx)(func(p netip.Prefix, i int) bool {
 				gotTbl = append(gotTbl, p)
-			}
+				return true
+			})
 
 			if !slices.Equal(gotGold, gotTbl) {
 				t.Fatalf("Supernets(%q) = %v, want %v", pfx, gotTbl, gotGold)
@@ -2178,7 +2199,7 @@ func TestTableEqual_Table(t *testing.T) {
 	t.Parallel()
 
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	at := new(Table[int])
 	for i, pfx := range random.RealWorldPrefixes(prng, n) {

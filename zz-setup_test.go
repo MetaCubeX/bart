@@ -7,8 +7,8 @@ import (
 	"bufio"
 	"compress/gzip"
 	"fmt"
-	"iter"
-	"math/rand/v2"
+	"math/rand"
+
 	"net/netip"
 	"os"
 	"strings"
@@ -133,20 +133,24 @@ func noPanicRangeOverFunc[V any](t *testing.T, name string, fn any) {
 	}()
 
 	switch iterFunc := fn.(type) {
-	case func() iter.Seq[netip.Prefix]:
-		for range iterFunc() {
-		}
-	case func() iter.Seq2[netip.Prefix, V]:
-		for range iterFunc() {
-		}
-	case func(netip.Prefix) iter.Seq[netip.Prefix]:
+	case func() func(yield func(netip.Prefix) bool):
+		iterFunc()(func(prefix netip.Prefix) bool {
+			return true
+		})
+	case func() func(yield func(netip.Prefix, V) bool):
+		iterFunc()(func(prefix netip.Prefix, v V) bool {
+			return true
+		})
+	case func(netip.Prefix) func(yield func(netip.Prefix) bool):
 		pfx := mpp("1.2.3.4/32")
-		for range iterFunc(pfx) {
-		}
-	case func(netip.Prefix) iter.Seq2[netip.Prefix, V]:
+		iterFunc(pfx)(func(prefix netip.Prefix) bool {
+			return true
+		})
+	case func(netip.Prefix) func(yield func(netip.Prefix, V) bool):
 		pfx := mpp("1.2.3.4/32")
-		for range iterFunc(pfx) {
-		}
+		iterFunc(pfx)(func(prefix netip.Prefix, v V) bool {
+			return true
+		})
 	default:
 		t.Fatalf("%s unknown iter function: %T", name, iterFunc)
 	}
@@ -183,7 +187,7 @@ func (t1 *tier1T) init() {
 		}
 
 		// shuffle the routes
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 		prng.Shuffle(len(t1._routes), func(i, j int) {
 			t1._routes[i], t1._routes[j] = t1._routes[j], t1._routes[i]
 		})

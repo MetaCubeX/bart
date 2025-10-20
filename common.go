@@ -55,6 +55,11 @@ func cmpPrefix(a, b netip.Prefix) int {
 	return nodes.CmpPrefix(a, b)
 }
 
+// lessPrefix compares two netip.Prefix values and reports their ordering.
+func lessPrefix(a, b netip.Prefix) bool {
+	return nodes.LessPrefix(a, b)
+}
+
 // shouldPrintValues reports whether values of type V should be printed.
 // It returns true if V is not the empty struct, false otherwise.
 func shouldPrintValues[V any]() bool {
@@ -66,7 +71,7 @@ func shouldPrintValues[V any]() bool {
 
 // Equaler is a generic interface for types that can decide their own
 // equality logic. It can be used to override the potentially expensive
-// default comparison with [reflect.DeepEqual].
+// default comparison with [slices.Equal].
 type Equaler[V any] interface {
 	Equal(other V) bool
 }

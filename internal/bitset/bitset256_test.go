@@ -6,8 +6,9 @@ package bitset
 import (
 	"fmt"
 	"math"
-	"slices"
 	"testing"
+
+	"github.com/gaissmai/bart/internal/slices"
 )
 
 func TestZeroValue(t *testing.T) {
@@ -689,7 +690,8 @@ func BenchmarkTest(b *testing.B) {
 	aa := BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	for _, i := range []uint8{64*4 - 1, 64*3 - 11, 64*2 - 11, 64*1 - 11, 1, 0} {
 		b.Run(fmt.Sprintf("Test: for %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.Test(i)
 			}
 		})
@@ -707,7 +709,8 @@ func BenchmarkIntersectsAny(b *testing.B) {
 		{},
 	} {
 		b.Run(fmt.Sprintf("Any: at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.Intersects(&bb)
 			}
 		})
@@ -718,7 +721,8 @@ func BenchmarkUnion(b *testing.B) {
 	b.Run("Union", func(b *testing.B) {
 		aa := &BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 		bb := &BitSet256{0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111}
-		for b.Loop() {
+		b.ResetTimer()
+		for j := 0; j < b.N; j++ {
 			aa.Union(bb)
 		}
 	})
@@ -727,7 +731,8 @@ func BenchmarkUnion(b *testing.B) {
 func BenchmarkIntersection(b *testing.B) {
 	aa := &BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	bb := &BitSet256{0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111}
-	for b.Loop() {
+	b.ResetTimer()
+	for j := 0; j < b.N; j++ {
 		aa.Intersection(bb)
 	}
 }
@@ -735,7 +740,8 @@ func BenchmarkIntersection(b *testing.B) {
 func BenchmarkSize(b *testing.B) {
 	aa := BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 
-	for b.Loop() {
+	b.ResetTimer()
+	for j := 0; j < b.N; j++ {
 		aa.Size()
 	}
 }
@@ -744,7 +750,8 @@ func BenchmarkRank(b *testing.B) {
 	aa := BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	for _, i := range []uint8{64*4 - 1, 64*3 - 11, 64*2 - 11, 64*1 - 11, 1, 0} {
 		b.Run(fmt.Sprintf("for %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.Rank(i)
 			}
 		})
@@ -760,7 +767,8 @@ func BenchmarkIsEmpty(b *testing.B) {
 		{},
 	} {
 		b.Run(fmt.Sprintf("at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				bb.IsEmpty()
 			}
 		})
@@ -776,7 +784,8 @@ func BenchmarkFirstSet(b *testing.B) {
 		{0, 0, 0, 0},
 	} {
 		b.Run(fmt.Sprintf("FirstSet, at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				bb.FirstSet()
 			}
 		})
@@ -792,7 +801,8 @@ func BenchmarkNextSet(b *testing.B) {
 		{},
 	} {
 		b.Run(fmt.Sprintf("at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				bb.NextSet(0)
 			}
 		})
@@ -808,7 +818,8 @@ func BenchmarkIntersectionTop(b *testing.B) {
 		{0, 0, 0, 1},
 	} {
 		b.Run(fmt.Sprintf("Top: at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.IntersectionTop(&aa)
 			}
 		})
@@ -824,7 +835,8 @@ func BenchmarkLastSet(b *testing.B) {
 		{0, 0, 0, 1},
 	} {
 		b.Run(fmt.Sprintf("Last: at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.LastSet()
 			}
 		})
@@ -840,7 +852,8 @@ func BenchmarkAsSlice(b *testing.B) {
 	} {
 		b.Run(fmt.Sprintf("sparse at %d", i), func(b *testing.B) {
 			var buf [256]uint8
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.AsSlice(&buf)
 			}
 		})
@@ -854,7 +867,8 @@ func BenchmarkAsSlice(b *testing.B) {
 	} {
 		b.Run(fmt.Sprintf("dense at %d", i), func(b *testing.B) {
 			var buf [256]uint8
-			for b.Loop() {
+			b.ResetTimer()
+			for j := 0; j < b.N; j++ {
 				aa.AsSlice(&buf)
 			}
 		})

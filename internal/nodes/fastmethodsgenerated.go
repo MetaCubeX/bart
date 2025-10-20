@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/netip"
-	"slices"
+	"sort"
 	"strings"
 
 	"github.com/gaissmai/bart/internal/allot"
@@ -708,14 +708,20 @@ func (n *FastNode[V]) EqualRec(o *FastNode[V]) bool {
 		return false
 	}
 
-	for idx, nVal := range n.AllIndices() {
+	returnFalse := false
+	n.AllIndices()(func(idx uint8, nVal V) bool {
 		oVal := o.MustGetPrefix(idx) // mustGet is ok, bitsets are equal
 		if !Equal(nVal, oVal) {
+			returnFalse = true
 			return false
 		}
+		return true
+	})
+	if returnFalse {
+		return false
 	}
 
-	for addr, nKid := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, nKid any) bool {
 		oKid := o.MustGetChild(addr) // mustGet is ok, bitsets are equal
 
 		switch nKid := nKid.(type) {
@@ -723,11 +729,13 @@ func (n *FastNode[V]) EqualRec(o *FastNode[V]) bool {
 			// oKid must also be a node
 			oKid, ok := oKid.(*FastNode[V])
 			if !ok {
+				returnFalse = true
 				return false
 			}
 
 			// compare rec-descent
 			if !nKid.EqualRec(oKid) {
+				returnFalse = true
 				return false
 			}
 
@@ -735,16 +743,19 @@ func (n *FastNode[V]) EqualRec(o *FastNode[V]) bool {
 			// oKid must also be a leaf
 			oKid, ok := oKid.(*LeafNode[V])
 			if !ok {
+				returnFalse = true
 				return false
 			}
 
 			// compare prefixes
 			if nKid.Prefix != oKid.Prefix {
+				returnFalse = true
 				return false
 			}
 
 			// compare values
 			if !Equal(nKid.Value, oKid.Value) {
+				returnFalse = true
 				return false
 			}
 
@@ -752,17 +763,23 @@ func (n *FastNode[V]) EqualRec(o *FastNode[V]) bool {
 			// oKid must also be a fringe
 			oKid, ok := oKid.(*FringeNode[V])
 			if !ok {
+				returnFalse = true
 				return false
 			}
 
 			// compare values
 			if !Equal(nKid.Value, oKid.Value) {
+				returnFalse = true
 				return false
 			}
 
 		default:
 			panic("logic error, wrong node type")
 		}
+		return true
+	})
+	if returnFalse {
+		return false
 	}
 
 	return true
@@ -786,12 +803,13 @@ func (n *FastNode[V]) DumpRec(w io.Writer, path StridePath, depth int, is4 bool,
 	n.Dump(w, path, depth, is4, printVals)
 
 	// node may have children, rec-descent down
-	for addr, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		if kid, ok := child.(*FastNode[V]); ok {
 			path[depth] = addr
 			kid.DumpRec(w, path, depth+1, is4, printVals)
 		}
-	}
+		return true
+	})
 }
 
 // Dump writes a human-readable representation of the node to `w`.
@@ -845,13 +863,13 @@ func (n *FastNode[V]) Dump(w io.Writer, path StridePath, depth int, is4 bool, pr
 		fringeAddrs := make([]uint8, 0, MaxItems)
 
 		// the node has recursive child nodes or path-compressed leaves
-		for addr, child := range n.AllChildren() {
+		n.AllChildren()(func(addr uint8, child any) bool {
 			allAddrs = append(allAddrs, addr)
 
 			switch child.(type) {
 			case *FastNode[V]:
 				childAddrs = append(childAddrs, addr)
-				continue
+				return true
 
 			case *FringeNode[V]:
 				fringeAddrs = append(fringeAddrs, addr)
@@ -862,7 +880,8 @@ func (n *FastNode[V]) Dump(w io.Writer, path StridePath, depth int, is4 bool, pr
 			default:
 				panic("logic error, wrong node type")
 			}
-		}
+			return true
+		})
 
 		// print the children for this node.
 		fmt.Fprintf(w, "%soctets(#%d): %v\n", indent, len(allAddrs), allAddrs)
@@ -933,7 +952,7 @@ func (n *FastNode[V]) DumpString(octets []uint8, depth int, is4 bool, printVals 
 	copy(path[:], octets)
 
 	buf := new(strings.Builder)
-	for i := range depth {
+	for i := 0; i < depth; i++ {
 		anyKid, ok := n.GetChild(path[i])
 		if !ok {
 			return fmt.Sprintf("ERROR: kid for %v[%d] is NOT set in node\n", octets, i)
@@ -993,7 +1012,7 @@ func (n *FastNode[V]) Stats() (s StatsT) {
 	s.Prefixes = n.PrefixCount()
 	s.Children = n.ChildCount()
 
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		switch child.(type) {
 		case *FastNode[V]:
 			s.SubNodes++
@@ -1007,7 +1026,8 @@ func (n *FastNode[V]) Stats() (s StatsT) {
 		default:
 			panic("logic error, wrong node type")
 		}
-	}
+		return true
+	})
 
 	return s
 }
@@ -1030,7 +1050,7 @@ func (n *FastNode[V]) StatsRec() (s StatsT) {
 	s.Leaves = 0
 	s.Fringes = 0
 
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		switch kid := child.(type) {
 		case *FastNode[V]:
 			// rec-descent
@@ -1051,7 +1071,8 @@ func (n *FastNode[V]) StatsRec() (s StatsT) {
 		default:
 			panic("logic error, wrong node type")
 		}
-	}
+		return true
+	})
 
 	return s
 }
@@ -1069,8 +1090,8 @@ func (n *FastNode[V]) FprintRec(w io.Writer, parent TrieItem[V], pad string, pri
 	directItems := n.DirectItemsRec(parent.Idx, parent.Path, parent.Depth, parent.Is4)
 
 	// sort them by netip.Prefix, not by baseIndex
-	slices.SortFunc(directItems, func(a, b TrieItem[V]) int {
-		return CmpPrefix(a.Cidr, b.Cidr)
+	sort.Slice(directItems, func(i, j int) bool {
+		return LessPrefix(directItems[i].Cidr, directItems[j].Cidr)
 	})
 
 	// for all direct item under this node ...
@@ -1122,14 +1143,14 @@ func (n *FastNode[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth int
 	// prefixes:
 	// for all idx's (prefixes mapped by baseIndex) in this node
 	// do a longest-prefix-match
-	for idx, val := range n.AllIndices() {
+	n.AllIndices()(func(idx uint8, val V) bool {
 		// tricky part, skip self
 		// test with next possible lpm (idx>>1), it's a complete binary tree
 		nextIdx := idx >> 1
 
 		// fast skip, lpm not possible
 		if nextIdx < parentIdx {
-			continue
+			return true
 		}
 
 		// do a longest-prefix-match
@@ -1152,10 +1173,11 @@ func (n *FastNode[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth int
 
 			directItems = append(directItems, item)
 		}
-	}
+		return true
+	})
 
 	// children:
-	for addr, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		hostIdx := art.OctetToIdx(addr)
 
 		// do a longest-prefix-match
@@ -1193,7 +1215,8 @@ func (n *FastNode[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth int
 				panic("logic error, wrong node type")
 			}
 		}
-	}
+		return true
+	})
 
 	return directItems
 }
@@ -1215,7 +1238,7 @@ func (n *FastNode[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth int
 // Returns the number of duplicate prefixes that were overwritten during merging.
 func (n *FastNode[V]) UnionRec(cloneFn CloneFunc[V], o *FastNode[V], depth int) (duplicates int) {
 	if cloneFn == nil {
-		cloneFn = copyVal
+		cloneFn = copyVal[V]
 	}
 
 	buf := [256]uint8{}
@@ -1248,7 +1271,7 @@ func (n *FastNode[V]) UnionRec(cloneFn CloneFunc[V], o *FastNode[V], depth int) 
 // UnionRecPersist is similar to unionRec but performs an immutable union of nodes.
 func (n *FastNode[V]) UnionRecPersist(cloneFn CloneFunc[V], o *FastNode[V], depth int) (duplicates int) {
 	if cloneFn == nil {
-		cloneFn = copyVal
+		cloneFn = copyVal[V]
 	}
 
 	buf := [256]uint8{}
@@ -1616,7 +1639,9 @@ func (n *FastNode[V]) AllRecSorted(path StridePath, depth int, is4 bool, yield f
 	allIndices := n.Prefixes.AsSlice(&idxBuf)
 
 	// sort indices in CIDR sort order
-	slices.SortFunc(allIndices, CmpIndexRank)
+	sort.Slice(allIndices, func(i, j int) bool {
+		return LessIndexRank(allIndices[i], allIndices[j])
+	})
 
 	childCursor := 0
 
@@ -1760,7 +1785,9 @@ func (n *FastNode[V]) EachSubnet(octets []byte, depth int, is4 bool, pfxIdx uint
 	}
 
 	// sort indices in CIDR sort order
-	slices.SortFunc(allCoveredIndices, CmpIndexRank)
+	sort.Slice(allCoveredIndices, func(i, j int) bool {
+		return LessIndexRank(allCoveredIndices[i], allCoveredIndices[j])
+	})
 
 	// 2. collect all covered child addrs by prefix
 

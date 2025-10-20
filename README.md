@@ -232,16 +232,16 @@ func (t *Table[V]) Overlaps6(o *Table[V]) bool
 
 func (t *Table[V]) Equal(o *Table[V]) bool
 
-func (t *Table[V]) Subnets(netip.Prefix) iter.Seq2[netip.Prefix, V]
-func (t *Table[V]) Supernets(netip.Prefix) iter.Seq2[netip.Prefix, V]
+func (t *Table[V]) Subnets(netip.Prefix) func(yield func(netip.Prefix, V) bool)
+func (t *Table[V]) Supernets(netip.Prefix) func(yield func(netip.Prefix, V) bool)
 
-func (t *Table[V]) All() iter.Seq2[netip.Prefix, V]
-func (t *Table[V]) All4() iter.Seq2[netip.Prefix, V]
-func (t *Table[V]) All6() iter.Seq2[netip.Prefix, V]
+func (t *Table[V]) All() func(yield func(netip.Prefix, V) bool)
+func (t *Table[V]) All4() func(yield func(netip.Prefix, V) bool)
+func (t *Table[V]) All6() func(yield func(netip.Prefix, V) bool)
 
-func (t *Table[V]) AllSorted() iter.Seq2[netip.Prefix, V]
-func (t *Table[V]) AllSorted4() iter.Seq2[netip.Prefix, V]
-func (t *Table[V]) AllSorted6() iter.Seq2[netip.Prefix, V]
+func (t *Table[V]) AllSorted() func(yield func(netip.Prefix, V) bool)
+func (t *Table[V]) AllSorted4() func(yield func(netip.Prefix, V) bool)
+func (t *Table[V]) AllSorted6() func(yield func(netip.Prefix, V) bool)
 
 func (t *Table[V]) Size() int
 func (t *Table[V]) Size4() int

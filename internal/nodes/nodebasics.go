@@ -4,7 +4,6 @@
 package nodes
 
 import (
-	"cmp"
 	"fmt"
 	"net/netip"
 	"reflect"
@@ -129,8 +128,22 @@ func CmpPrefix(a, b netip.Prefix) int {
 	if cmpAddr := a.Addr().Compare(b.Addr()); cmpAddr != 0 {
 		return cmpAddr
 	}
+	return a.Bits() - b.Bits()
+}
 
-	return cmp.Compare(a.Bits(), b.Bits())
+// LessPrefix, helper function, compare func for prefix sort,
+// all cidrs are already normalized
+func LessPrefix(a, b netip.Prefix) bool {
+	switch a.Addr().Compare(b.Addr()) {
+	case -1:
+		return true
+	case 1:
+		return false
+	}
+	if a.Bits() < b.Bits() {
+		return true
+	}
+	return false
 }
 
 // LeafNode represents a path-compressed routing entry that stores both prefix and value.
@@ -195,15 +208,35 @@ func IsFringe(depth int, pfx netip.Prefix) bool {
 
 // cmpIndexRank, sort indexes in prefix sort order.
 func CmpIndexRank(aIdx, bIdx uint8) int {
+	if LessIndexRank(aIdx, bIdx) {
+		return -1
+	}
+	if LessIndexRank(bIdx, aIdx) {
+		return 1
+	}
+	return 0
+}
+
+// LessIndexRank, sort indexes in prefix sort order.
+func LessIndexRank(aIdx, bIdx uint8) bool {
 	// convert idx [1..255] to prefix
 	aOctet, aBits := art.IdxToPfx(aIdx)
 	bOctet, bBits := art.IdxToPfx(bIdx)
 
 	// cmp the prefixes, first by address and then by bits
 	if aOctet == bOctet {
-		return cmp.Compare(aBits, bBits)
+		if aBits < bBits {
+			return true
+		}
+
+		return false
 	}
-	return cmp.Compare(aOctet, bOctet)
+
+	if aOctet < bOctet {
+		return true
+	}
+
+	return false
 }
 
 // CidrFromPath reconstructs a CIDR prefix from a stride path, depth, and index.
@@ -227,7 +260,9 @@ func CidrFromPath(path StridePath, depth int, is4 bool, idx uint8) netip.Prefix 
 	path[depth] = octet
 
 	// canonicalize
-	clear(path[depth+1:])
+	for i := range path[depth+1:] {
+		path[depth+1+i] = 0
+	}
 
 	// make ip addr from octets
 	var ip netip.Addr
@@ -264,7 +299,9 @@ func CidrForFringe(octets []byte, depth int, is4 bool, lastOctet uint8) netip.Pr
 	path[depth] = lastOctet
 
 	// canonicalize, fringe bit boundaries are always a multiple of a byte
-	clear(path[depth+1:])
+	for i := range path[depth+1:] {
+		path[depth+1+i] = 0
+	}
 
 	// make ip addr from octets
 	var ip netip.Addr

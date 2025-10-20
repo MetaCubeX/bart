@@ -52,7 +52,7 @@ func ExampleTable_concurrent() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for range 100_000 {
+		for i := 0; i < 100_000; i++ {
 			for _, ip := range exampleIPs {
 				_, _ = tblAtomicPtr.Load().Lookup(ip)
 			}
@@ -62,7 +62,7 @@ func ExampleTable_concurrent() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for range 1_000 {
+		for i := 0; i < 1_000; i++ {
 			tblMutex.Lock()
 			cur := tblAtomicPtr.Load()
 
@@ -80,7 +80,7 @@ func ExampleTable_concurrent() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for range 1_000 {
+		for i := 0; i < 1_000; i++ {
 			tblMutex.Lock()
 			cur := tblAtomicPtr.Load()
 

@@ -14,13 +14,11 @@ package nodes
 
 import (
 	"io"
-	"iter"
-	"math/rand/v2"
 	"net/netip"
-	"slices"
 	"strings"
 	"testing"
 
+	"github.com/gaissmai/bart/internal/slices"
 	"github.com/gaissmai/bart/internal/tests/golden"
 	"github.com/gaissmai/bart/internal/tests/random"
 )
@@ -44,7 +42,7 @@ func (n *_NODE_TYPE[V]) AllRecSorted(StridePath, int, bool, func(netip.Prefix, V
 // ### GENERATE DELETE END ###
 
 // helpers
-func (n *_NODE_TYPE[V]) all4() iter.Seq2[netip.Prefix, V] {
+func (n *_NODE_TYPE[V]) all4() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -53,7 +51,7 @@ func (n *_NODE_TYPE[V]) all4() iter.Seq2[netip.Prefix, V] {
 	}
 }
 
-func (n *_NODE_TYPE[V]) all6() iter.Seq2[netip.Prefix, V] {
+func (n *_NODE_TYPE[V]) all6() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -62,7 +60,7 @@ func (n *_NODE_TYPE[V]) all6() iter.Seq2[netip.Prefix, V] {
 	}
 }
 
-func (n *_NODE_TYPE[V]) allSorted4() iter.Seq2[netip.Prefix, V] {
+func (n *_NODE_TYPE[V]) allSorted4() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -71,7 +69,7 @@ func (n *_NODE_TYPE[V]) allSorted4() iter.Seq2[netip.Prefix, V] {
 	}
 }
 
-func (n *_NODE_TYPE[V]) allSorted6() iter.Seq2[netip.Prefix, V] {
+func (n *_NODE_TYPE[V]) allSorted6() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -371,9 +369,9 @@ func TestAllIterators_NODE_TYPE(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs := random.RealWorldPrefixes4(prng, n)
 
 		node := new(_NODE_TYPE[int])
@@ -384,13 +382,14 @@ func TestAllIterators_NODE_TYPE(t *testing.T) {
 		// AllRec: collect without order guarantee
 		var got []netip.Prefix
 		i := 0
-		for p := range node.all4() {
+		node.all4()(func(p netip.Prefix, _ int) bool {
 			i++
 			got = append(got, p)
 			if i >= n/2 {
-				break
+				return false
 			}
-		}
+			return true
+		})
 
 		if len(got) != n/2 {
 			t.Fatalf("AllRec len=%d, want %d", len(got), n/2)
@@ -398,19 +397,22 @@ func TestAllIterators_NODE_TYPE(t *testing.T) {
 
 		got = nil
 		i = 0
-		for p := range node.allSorted4() {
+		node.allSorted4()(func(p netip.Prefix, _ int) bool {
 			i++
 			got = append(got, p)
 			if i >= n/2 {
-				break
+				return false
 			}
-		}
+			return true
+		})
 
 		if len(got) != n/2 {
 			t.Fatalf("AllRecSorted len=%d, want %d", len(got), n/2)
 		}
 
-		slices.SortFunc(pfxs, CmpPrefix)
+		sort.Slice(pfxs, func(i, j int) bool {
+			return LessPrefix(pfxs[i], pfxs[j])
+		})
 		if !slices.Equal(pfxs[:n/2], got) {
 			t.Fatal("AllRecSorted is not as expected")
 		}
@@ -420,9 +422,9 @@ func TestAllIterators_NODE_TYPE(t *testing.T) {
 func TestSupernets4_NODE_TYPE(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs := random.RealWorldPrefixes4(prng, n)
 
 		node := new(_NODE_TYPE[int])
@@ -453,9 +455,9 @@ func TestSupernets4_NODE_TYPE(t *testing.T) {
 func TestSupernets6_NODE_TYPE(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs := random.RealWorldPrefixes6(prng, n)
 
 		node := new(_NODE_TYPE[int])
@@ -486,9 +488,9 @@ func TestSupernets6_NODE_TYPE(t *testing.T) {
 func TestSubnets4_NODE_TYPE(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs := random.RealWorldPrefixes4(prng, n)
 
 		node := new(_NODE_TYPE[int])
@@ -502,7 +504,9 @@ func TestSubnets4_NODE_TYPE(t *testing.T) {
 		// the default route must have all pfxs as subnet
 		defaultRoute := mpp("0.0.0.0/0")
 		allPfxsSorted := slices.Clone(pfxs)
-		slices.SortFunc(allPfxsSorted, CmpPrefix)
+		sort.Slice(allPfxsSorted, func(i, j int) bool {
+			return LessPrefix(allPfxsSorted[i], allPfxsSorted[j])
+		})
 
 		nodeSubnets := []netip.Prefix{}
 		node.Subnets(defaultRoute, func(p netip.Prefix, _ int) bool {
@@ -514,10 +518,13 @@ func TestSubnets4_NODE_TYPE(t *testing.T) {
 			t.Errorf("Subnets(%s) not equal to all sorted prefixes", defaultRoute)
 		}
 
-		kMax := max(1, n/10)
+		kMax := 1
+		if n/10 > kMax {
+			kMax = n / 10
+		}
 		somePfxs := make([]netip.Prefix, 0, kMax) // allocate mem 1x
 
-		for k := range kMax {
+		for k := 0; k < kMax; k++ {
 			somePfxs = somePfxs[:0] // reset slice
 
 			i := 0
@@ -560,9 +567,9 @@ func TestSubnets4_NODE_TYPE(t *testing.T) {
 func TestSubnets6_NODE_TYPE(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		pfxs := random.RealWorldPrefixes6(prng, n)
 
 		node := new(_NODE_TYPE[int])
@@ -576,7 +583,9 @@ func TestSubnets6_NODE_TYPE(t *testing.T) {
 		// the default route must have all pfxs as subnet
 		defaultRoute := mpp("::/0")
 		allPfxsSorted := slices.Clone(pfxs)
-		slices.SortFunc(allPfxsSorted, CmpPrefix)
+		sort.Slice(allPfxsSorted, func(i, j int) bool {
+			return LessPrefix(allPfxsSorted[i], allPfxsSorted[j])
+		})
 
 		nodeSubnets := []netip.Prefix{}
 		node.Subnets(defaultRoute, func(p netip.Prefix, _ int) bool {
@@ -588,10 +597,13 @@ func TestSubnets6_NODE_TYPE(t *testing.T) {
 			t.Errorf("Subnets(%s) not equal to all sorted prefixes", defaultRoute)
 		}
 
-		kMax := max(1, n/10)
+		kMax := 1
+		if n/10 > kMax {
+			kMax = n / 10
+		}
 		somePfxs := make([]netip.Prefix, 0, kMax) // allocate mem 1x
 
-		for k := range kMax {
+		for k := 0; k < kMax; k++ {
 			somePfxs = somePfxs[:0] // reset slice
 
 			i := 0

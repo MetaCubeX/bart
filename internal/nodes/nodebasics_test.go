@@ -620,14 +620,16 @@ func TestARTIndexSpecialCases(t *testing.T) {
 func BenchmarkCidrFromPath(b *testing.B) {
 	b.Run("IPv4", func(b *testing.B) {
 		path := StridePath{192, 168, 1, 100}
-		for b.Loop() {
+		b.ResetTimer()
+		for j := 0; j < b.N; j++ {
 			_ = CidrFromPath(path, 3, true, 255)
 		}
 	})
 
 	b.Run("IPv6", func(b *testing.B) {
 		path := StridePath{0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}
-		for b.Loop() {
+		b.ResetTimer()
+		for j := 0; j < b.N; j++ {
 			_ = CidrFromPath(path, 15, false, 255)
 		}
 	})
@@ -637,14 +639,16 @@ func BenchmarkCidrFromPath(b *testing.B) {
 func BenchmarkCidrForFringe(b *testing.B) {
 	b.Run("IPv4", func(b *testing.B) {
 		octets := []byte{192, 168, 1, 100}
-		for b.Loop() {
+		b.ResetTimer()
+		for j := 0; j < b.N; j++ {
 			_ = CidrForFringe(octets, 3, true, 0)
 		}
 	})
 
 	b.Run("IPv6", func(b *testing.B) {
 		octets := []byte{0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}
-		for b.Loop() {
+		b.ResetTimer()
+		for j := 0; j < b.N; j++ {
 			_ = CidrForFringe(octets, 15, false, 0)
 		}
 	})

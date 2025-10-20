@@ -32,7 +32,7 @@ func ExampleLite_concurrent() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for range 10_000 {
+		for i := 0; i < 10_000; i++ {
 			for _, ip := range exampleIPs {
 				_ = liteAtomicPtr.Load().Contains(ip)
 			}
@@ -42,7 +42,7 @@ func ExampleLite_concurrent() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for range 1000 {
+		for i := 0; i < 1000; i++ {
 			liteMutex.Lock()
 			cur := liteAtomicPtr.Load()
 
@@ -60,7 +60,7 @@ func ExampleLite_concurrent() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for range 1000 {
+		for i := 0; i < 1000; i++ {
 			liteMutex.Lock()
 			cur := liteAtomicPtr.Load()
 

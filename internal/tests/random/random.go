@@ -5,7 +5,8 @@ package random
 
 import (
 	"fmt"
-	"math/rand/v2"
+	"math/rand"
+
 	"net/netip"
 )
 
@@ -22,26 +23,26 @@ var mpp = func(s string) netip.Prefix {
 
 // Prefix returns a randomly generated prefix
 func Prefix(prng *rand.Rand) netip.Prefix {
-	if prng.IntN(2) == 1 {
+	if prng.Intn(2) == 1 {
 		return Prefix4(prng)
 	}
 	return Prefix6(prng)
 }
 
 func Prefix4(prng *rand.Rand) netip.Prefix {
-	bits := prng.IntN(33)
+	bits := prng.Intn(33)
 	return netip.PrefixFrom(IP4(prng), bits).Masked()
 }
 
 func Prefix6(prng *rand.Rand) netip.Prefix {
-	bits := prng.IntN(129)
+	bits := prng.Intn(129)
 	return netip.PrefixFrom(IP6(prng), bits).Masked()
 }
 
 func IP4(prng *rand.Rand) netip.Addr {
 	var b [4]byte
 	for i := range b {
-		b[i] = byte(prng.UintN(256))
+		b[i] = byte(prng.Intn(256))
 	}
 	return netip.AddrFrom4(b)
 }
@@ -49,13 +50,13 @@ func IP4(prng *rand.Rand) netip.Addr {
 func IP6(prng *rand.Rand) netip.Addr {
 	var b [16]byte
 	for i := range b {
-		b[i] = byte(prng.UintN(256))
+		b[i] = byte(prng.Intn(256))
 	}
 	return netip.AddrFrom16(b)
 }
 
 func IP(prng *rand.Rand) netip.Addr {
-	if prng.IntN(2) == 1 {
+	if prng.Intn(2) == 1 {
 		return IP4(prng)
 	}
 	return IP6(prng)

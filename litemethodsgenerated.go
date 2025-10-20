@@ -10,9 +10,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"iter"
 	"net/netip"
-	"slices"
+	"sort"
 	"strings"
 
 	"github.com/gaissmai/bart/internal/nodes"
@@ -300,7 +299,7 @@ func (t *liteTable[V]) ModifyPersist(pfx netip.Prefix, cb func(_ V, ok bool) (_ 
 //
 // The iteration can be stopped early by breaking from the range loop.
 // Returns an empty iterator if the prefix is invalid.
-func (t *liteTable[V]) Supernets(pfx netip.Prefix) iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) Supernets(pfx netip.Prefix) func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -332,7 +331,7 @@ func (t *liteTable[V]) Supernets(pfx netip.Prefix) iter.Seq2[netip.Prefix, V] {
 //
 // The iteration can be stopped early by breaking from the range loop.
 // Returns an empty iterator if the prefix is invalid.
-func (t *liteTable[V]) Subnets(pfx netip.Prefix) iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) Subnets(pfx netip.Prefix) func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -547,7 +546,7 @@ func (t *liteTable[V]) Size6() int {
 //		  pt = pt.DeletePersist(pfx)
 //	  }
 //	}
-func (t *liteTable[V]) All() iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) All() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -557,7 +556,7 @@ func (t *liteTable[V]) All() iter.Seq2[netip.Prefix, V] {
 }
 
 // All4 is like [liteTable.All] but only for the v4 routing table.
-func (t *liteTable[V]) All4() iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) All4() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -567,7 +566,7 @@ func (t *liteTable[V]) All4() iter.Seq2[netip.Prefix, V] {
 }
 
 // All6 is like [liteTable.All] but only for the v6 routing table.
-func (t *liteTable[V]) All6() iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) All6() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -593,7 +592,7 @@ func (t *liteTable[V]) All6() iter.Seq2[netip.Prefix, V] {
 // as this would interfere with the internal traversal and may corrupt or
 // prematurely terminate the iteration. If mutation of the table during
 // traversal is required use persistent table methods.
-func (t *liteTable[V]) AllSorted() iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) AllSorted() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -604,7 +603,7 @@ func (t *liteTable[V]) AllSorted() iter.Seq2[netip.Prefix, V] {
 }
 
 // AllSorted4 is like [liteTable.AllSorted] but only for the v4 routing table.
-func (t *liteTable[V]) AllSorted4() iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) AllSorted4() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -614,7 +613,7 @@ func (t *liteTable[V]) AllSorted4() iter.Seq2[netip.Prefix, V] {
 }
 
 // AllSorted6 is like [liteTable.AllSorted] but only for the v6 routing table.
-func (t *liteTable[V]) AllSorted6() iter.Seq2[netip.Prefix, V] {
+func (t *liteTable[V]) AllSorted6() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if t == nil {
 			return
@@ -757,8 +756,8 @@ func (t *liteTable[V]) dumpListRec(anyNode any, parentIdx uint8, path stridePath
 	directItems := n.DirectItemsRec(parentIdx, path, depth, is4)
 
 	// sort the items by prefix
-	slices.SortFunc(directItems, func(a, b nodes.TrieItem[V]) int {
-		return cmpPrefix(a.Cidr, b.Cidr)
+	sort.Slice(directItems, func(i, j int) bool {
+		return lessPrefix(directItems[i].Cidr, directItems[j].Cidr)
 	})
 
 	dumpNodes := make([]DumpListNode[V], 0, len(directItems))

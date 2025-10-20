@@ -4,10 +4,11 @@
 package golden
 
 import (
-	"cmp"
 	"fmt"
 	"net/netip"
-	"slices"
+	"sort"
+
+	"github.com/gaissmai/bart/internal/slices"
 )
 
 // Table is a simple and slow route table, implemented as a slice of prefixes
@@ -52,7 +53,9 @@ func (t Table[V]) AllSorted() []netip.Prefix {
 	for _, item := range t {
 		result = append(result, item.Pfx)
 	}
-	slices.SortFunc(result, cmpPrefix)
+	sort.Slice(result, func(i, j int) bool {
+		return lessPrefix(result[i], result[j])
+	})
 	return result
 }
 
@@ -150,7 +153,9 @@ func (t Table[V]) Subnets(pfx netip.Prefix) []netip.Prefix {
 			result = append(result, item.Pfx)
 		}
 	}
-	slices.SortFunc(result, cmpPrefix)
+	sort.Slice(result, func(i, j int) bool {
+		return lessPrefix(result[i], result[j])
+	})
 	return result
 }
 
@@ -163,7 +168,10 @@ func (t Table[V]) Supernets(pfx netip.Prefix) []netip.Prefix {
 			result = append(result, item.Pfx)
 		}
 	}
-	slices.SortFunc(result, cmpPrefix)
+	sort.Slice(result, func(i, j int) bool {
+		return lessPrefix(result[i], result[j])
+	})
+	// Reverse reverses the elements of the slice in place.
 	slices.Reverse(result)
 	return result
 }
@@ -191,9 +199,24 @@ func (ta *Table[V]) Overlaps(tb *Table[V]) bool {
 
 // Sort, inplace by netip.Prefix, all prefixes are in normalized form
 func (t *Table[V]) Sort() {
-	slices.SortFunc(*t, func(a, b TableItem[V]) int {
-		return cmpPrefix(a.Pfx, b.Pfx)
+	sort.Slice(*t, func(i, j int) bool {
+		return lessPrefix((*t)[i].Pfx, (*t)[j].Pfx)
 	})
+}
+
+// lessPrefix, helper function, compare func for prefix sort,
+// all cidrs are already normalized
+func lessPrefix(a, b netip.Prefix) bool {
+	switch a.Addr().Compare(b.Addr()) {
+	case -1:
+		return true
+	case 1:
+		return false
+	}
+	if a.Bits() < b.Bits() {
+		return true
+	}
+	return false
 }
 
 // cmpPrefix, helper function, compare func for prefix sort,
@@ -202,6 +225,5 @@ func cmpPrefix(a, b netip.Prefix) int {
 	if cmpAddr := a.Addr().Compare(b.Addr()); cmpAddr != 0 {
 		return cmpAddr
 	}
-
-	return cmp.Compare(a.Bits(), b.Bits())
+	return a.Bits() - b.Bits()
 }

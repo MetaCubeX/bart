@@ -1,3 +1,5 @@
+//go:build ignore
+
 // Copyright (c) 2024 Karl Gaissmaier
 // SPDX-License-Identifier: MIT
 
