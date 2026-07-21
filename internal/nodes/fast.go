@@ -4,8 +4,8 @@
 package nodes
 
 import (
-	"github.com/gaissmai/bart/internal/lpm"
-	"github.com/gaissmai/bart/internal/sparse"
+	"github.com/metacubex/bart/internal/lpm"
+	"github.com/metacubex/bart/internal/sparse"
 )
 
 // FastNode is based on [BartNode], but it also uses a cache ([256]uint8)

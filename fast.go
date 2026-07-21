@@ -7,9 +7,9 @@ import (
 	"net/netip"
 	"sync"
 
-	"github.com/gaissmai/bart/internal/art"
-	"github.com/gaissmai/bart/internal/lpm"
-	"github.com/gaissmai/bart/internal/nodes"
+	"github.com/metacubex/bart/internal/art"
+	"github.com/metacubex/bart/internal/lpm"
+	"github.com/metacubex/bart/internal/nodes"
 )
 
 // Fast is similar to Table but uses additional 256 bytes in each node

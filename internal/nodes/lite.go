@@ -4,9 +4,9 @@
 package nodes
 
 import (
-	"github.com/gaissmai/bart/internal/bitset"
-	"github.com/gaissmai/bart/internal/lpm"
-	"github.com/gaissmai/bart/internal/sparse"
+	"github.com/metacubex/bart/internal/bitset"
+	"github.com/metacubex/bart/internal/lpm"
+	"github.com/metacubex/bart/internal/sparse"
 )
 
 // LiteNode is a space-optimized version of [BartNode] that tracks prefix existence

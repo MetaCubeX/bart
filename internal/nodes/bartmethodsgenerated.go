@@ -11,10 +11,10 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/allot"
-	"github.com/gaissmai/bart/internal/art"
-	"github.com/gaissmai/bart/internal/slices"
-	"github.com/gaissmai/bart/internal/value"
+	"github.com/metacubex/bart/internal/allot"
+	"github.com/metacubex/bart/internal/art"
+	"github.com/metacubex/bart/internal/slices"
+	"github.com/metacubex/bart/internal/value"
 )
 
 // Insert adds or updates a network prefix and its associated value in the trie.

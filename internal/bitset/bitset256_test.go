@@ -8,7 +8,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/gaissmai/bart/internal/slices"
+	"github.com/metacubex/bart/internal/slices"
 )
 
 func TestZeroValue(t *testing.T) {

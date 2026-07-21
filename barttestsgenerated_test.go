@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gaissmai/bart/internal/slices"
-	"github.com/gaissmai/bart/internal/tests/golden"
-	"github.com/gaissmai/bart/internal/tests/random"
+	"github.com/metacubex/bart/internal/slices"
+	"github.com/metacubex/bart/internal/tests/golden"
+	"github.com/metacubex/bart/internal/tests/random"
 )
 
 // ############ tests ################################
