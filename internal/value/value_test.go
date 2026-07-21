@@ -1,8 +1,9 @@
 package value
 
 import (
-	"slices"
 	"testing"
+
+	"github.com/metacubex/bart/internal/slices"
 )
 
 // ============================================================================

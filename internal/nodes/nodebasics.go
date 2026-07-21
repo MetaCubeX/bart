@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/art"
-	"github.com/gaissmai/bart/internal/cmp"
+	"github.com/metacubex/bart/internal/art"
+	"github.com/metacubex/bart/internal/cmp"
 )
 
 // strideLen represents the byte stride length for the multibit trie.

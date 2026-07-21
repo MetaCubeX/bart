@@ -7,7 +7,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/gaissmai/bart"
+	"github.com/metacubex/bart"
 )
 
 // ExampleLite_concurrent demonstrates safe concurrent usage of bart.Lite.

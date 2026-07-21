@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"net/netip"
 
-	"github.com/gaissmai/bart/internal/cmp"
-	"github.com/gaissmai/bart/internal/slices"
+	"github.com/metacubex/bart/internal/cmp"
+	"github.com/metacubex/bart/internal/slices"
 )
 
 // Table is a simple and slow route table, implemented as a slice of prefixes

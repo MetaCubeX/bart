@@ -8,8 +8,8 @@ import (
 	"net/netip"
 	"os"
 
-	"github.com/gaissmai/bart"
-	"github.com/gaissmai/bart/internal/maps"
+	"github.com/metacubex/bart"
+	"github.com/metacubex/bart/internal/maps"
 )
 
 // We use *testVal as the generic payload type V (a pointer type).

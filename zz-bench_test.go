@@ -9,7 +9,7 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/gaissmai/bart/internal/tests/random"
+	"github.com/metacubex/bart/internal/tests/random"
 )
 
 func BenchmarkFullFastMatch4(b *testing.B) {

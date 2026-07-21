@@ -13,9 +13,9 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/nodes"
-	"github.com/gaissmai/bart/internal/slices"
-	"github.com/gaissmai/bart/internal/value"
+	"github.com/metacubex/bart/internal/nodes"
+	"github.com/metacubex/bart/internal/slices"
+	"github.com/metacubex/bart/internal/value"
 )
 
 func (t *liteTable[V]) sizeUpdate(is4 bool, delta int) {

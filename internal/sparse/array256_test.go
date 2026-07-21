@@ -8,7 +8,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"github.com/gaissmai/bart/internal/slices"
+	"github.com/metacubex/bart/internal/slices"
 )
 
 func TestNewArray(t *testing.T) {

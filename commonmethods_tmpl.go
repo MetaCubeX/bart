@@ -20,9 +20,9 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/gaissmai/bart/internal/nodes"
-	"github.com/gaissmai/bart/internal/slices"
-	"github.com/gaissmai/bart/internal/value"
+	"github.com/metacubex/bart/internal/nodes"
+	"github.com/metacubex/bart/internal/slices"
+	"github.com/metacubex/bart/internal/value"
 )
 
 type _NODE_TYPE[V any] struct{}
