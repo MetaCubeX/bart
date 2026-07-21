@@ -7,20 +7,19 @@ package nodes
 
 import (
 	"bytes"
-	"iter"
-	"math/rand/v2"
+	"math/rand"
 	"net/netip"
-	"slices"
 	"strings"
 	"testing"
 
+	"github.com/gaissmai/bart/internal/slices"
 	"github.com/gaissmai/bart/internal/tests/golden"
 	"github.com/gaissmai/bart/internal/tests/random"
 	"github.com/gaissmai/bart/internal/value"
 )
 
 // helpers
-func (n *FastNode[V]) all4() iter.Seq2[netip.Prefix, V] {
+func (n *FastNode[V]) all4() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -29,7 +28,7 @@ func (n *FastNode[V]) all4() iter.Seq2[netip.Prefix, V] {
 	}
 }
 
-func (n *FastNode[V]) all6() iter.Seq2[netip.Prefix, V] {
+func (n *FastNode[V]) all6() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -38,7 +37,7 @@ func (n *FastNode[V]) all6() iter.Seq2[netip.Prefix, V] {
 	}
 }
 
-func (n *FastNode[V]) allSorted4() iter.Seq2[netip.Prefix, V] {
+func (n *FastNode[V]) allSorted4() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -47,7 +46,7 @@ func (n *FastNode[V]) allSorted4() iter.Seq2[netip.Prefix, V] {
 	}
 }
 
-func (n *FastNode[V]) allSorted6() iter.Seq2[netip.Prefix, V] {
+func (n *FastNode[V]) allSorted6() func(yield func(netip.Prefix, V) bool) {
 	return func(yield func(netip.Prefix, V) bool) {
 		if n == nil {
 			return
@@ -238,6 +237,7 @@ func TestInsertDelete_FastNode(t *testing.T) {
 	}
 
 	for _, tt := range testsInsertDelete {
+		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -347,9 +347,9 @@ func TestAllIterators_FastNode(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs := random.RealWorldPrefixes4(prng, n)
 
 		node := new(FastNode[int])
@@ -360,13 +360,11 @@ func TestAllIterators_FastNode(t *testing.T) {
 		// AllRec: collect without order guarantee
 		var got []netip.Prefix
 		i := 0
-		for p := range node.all4() {
+		node.all4()(func(p netip.Prefix, _ int) bool {
 			i++
 			got = append(got, p)
-			if i >= n/2 {
-				break
-			}
-		}
+			return i < n/2
+		})
 
 		if len(got) != n/2 {
 			t.Fatalf("AllRec len=%d, want %d", len(got), n/2)
@@ -374,13 +372,11 @@ func TestAllIterators_FastNode(t *testing.T) {
 
 		got = nil
 		i = 0
-		for p := range node.allSorted4() {
+		node.allSorted4()(func(p netip.Prefix, _ int) bool {
 			i++
 			got = append(got, p)
-			if i >= n/2 {
-				break
-			}
-		}
+			return i < n/2
+		})
 
 		if len(got) != n/2 {
 			t.Fatalf("AllRecSorted len=%d, want %d", len(got), n/2)
@@ -396,9 +392,9 @@ func TestAllIterators_FastNode(t *testing.T) {
 func TestSupernets4_FastNode(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs := random.RealWorldPrefixes4(prng, n)
 
 		node := new(FastNode[int])
@@ -429,9 +425,9 @@ func TestSupernets4_FastNode(t *testing.T) {
 func TestSupernets6_FastNode(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs := random.RealWorldPrefixes6(prng, n)
 
 		node := new(FastNode[int])
@@ -462,9 +458,9 @@ func TestSupernets6_FastNode(t *testing.T) {
 func TestSubnets4_FastNode(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs := random.RealWorldPrefixes4(prng, n)
 
 		node := new(FastNode[int])
@@ -490,10 +486,13 @@ func TestSubnets4_FastNode(t *testing.T) {
 			t.Errorf("Subnets(%s) not equal to all sorted prefixes", defaultRoute)
 		}
 
-		kMax := max(1, n/10)
+		kMax := n / 10
+		if kMax < 1 {
+			kMax = 1
+		}
 		somePfxs := make([]netip.Prefix, 0, kMax) // allocate mem 1x
 
-		for k := range kMax {
+		for k := 0; k < kMax; k++ {
 			somePfxs = somePfxs[:0] // reset slice
 
 			i := 0
@@ -536,9 +535,9 @@ func TestSubnets4_FastNode(t *testing.T) {
 func TestSubnets6_FastNode(t *testing.T) {
 	t.Parallel()
 	n := workLoadN()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs := random.RealWorldPrefixes6(prng, n)
 
 		node := new(FastNode[int])
@@ -564,10 +563,13 @@ func TestSubnets6_FastNode(t *testing.T) {
 			t.Errorf("Subnets(%s) not equal to all sorted prefixes", defaultRoute)
 		}
 
-		kMax := max(1, n/10)
+		kMax := n / 10
+		if kMax < 1 {
+			kMax = 1
+		}
 		somePfxs := make([]netip.Prefix, 0, kMax) // allocate mem 1x
 
-		for k := range kMax {
+		for k := 0; k < kMax; k++ {
 			somePfxs = somePfxs[:0] // reset slice
 
 			i := 0

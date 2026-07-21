@@ -114,6 +114,7 @@ func TestNodeType_String(t *testing.T) {
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.expected, func(t *testing.T) {
 			t.Parallel()
 			got := tt.nt.String()
@@ -154,6 +155,7 @@ func TestNodeIpStridePath(t *testing.T) {
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.expected, func(t *testing.T) {
 			t.Parallel()
 			got := ipStridePath(tt.path, tt.depth, tt.is4)
@@ -246,6 +248,7 @@ func TestCidrFromPath(t *testing.T) {
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -341,6 +344,7 @@ func TestCidrForFringe(t *testing.T) {
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -389,6 +393,7 @@ func TestIsFringe(t *testing.T) {
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -425,6 +430,7 @@ func TestCmpIndexRank(t *testing.T) {
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -574,6 +580,7 @@ func TestARTIndexSpecialCases(t *testing.T) {
 	}
 
 	for _, test := range artTests {
+		test := test
 		t.Run(fmt.Sprintf("ART_idx_%d", test.idx), func(t *testing.T) {
 			t.Parallel()
 			octet, bits := art.IdxToPfx(test.idx)
@@ -598,14 +605,14 @@ func TestARTIndexSpecialCases(t *testing.T) {
 func BenchmarkCidrFromPath(b *testing.B) {
 	b.Run("IPv4", func(b *testing.B) {
 		path := StridePath{192, 168, 1, 100}
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_ = CidrFromPath(path, 3, true, 255)
 		}
 	})
 
 	b.Run("IPv6", func(b *testing.B) {
 		path := StridePath{0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_ = CidrFromPath(path, 15, false, 255)
 		}
 	})
@@ -615,14 +622,14 @@ func BenchmarkCidrFromPath(b *testing.B) {
 func BenchmarkCidrForFringe(b *testing.B) {
 	b.Run("IPv4", func(b *testing.B) {
 		octets := []byte{192, 168, 1, 100}
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_ = CidrForFringe(octets, 3, true, 0)
 		}
 	})
 
 	b.Run("IPv6", func(b *testing.B) {
 		octets := []byte{0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_ = CidrForFringe(octets, 15, false, 0)
 		}
 	})

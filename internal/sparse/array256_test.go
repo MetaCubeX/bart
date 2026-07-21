@@ -5,9 +5,10 @@ package sparse
 
 import (
 	"fmt"
-	"math/rand/v2"
-	"slices"
+	"math/rand"
 	"testing"
+
+	"github.com/gaissmai/bart/internal/slices"
 )
 
 func TestNewArray(t *testing.T) {
@@ -24,7 +25,7 @@ func TestSparseArrayLen(t *testing.T) {
 	a := new(Array256[uint8])
 
 	var i uint8
-	for i = range 255 {
+	for i = 0; i < 255; i++ {
 		a.InsertAt(i, i)
 	}
 	a.InsertAt(255, 255)
@@ -34,7 +35,7 @@ func TestSparseArrayLen(t *testing.T) {
 		t.Errorf("Len, expected 256, got %d", c)
 	}
 
-	for i = range 128 {
+	for i = 0; i < 128; i++ {
 		a.DeleteAt(i)
 	}
 	if c := a.Len(); c != 128 {
@@ -47,13 +48,13 @@ func TestSparseArrayGet(t *testing.T) {
 	a := new(Array256[uint8])
 
 	var i uint8
-	for i = range 255 {
+	for i = 0; i < 255; i++ {
 		a.InsertAt(i, i)
 	}
 	a.InsertAt(255, 255)
 
-	for range 100 {
-		i := uint8(rand.UintN(100))
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
+		i := uint8(rand.Intn(100))
 		v, ok := a.Get(i)
 		if !ok {
 			t.Errorf("Get, expected true, got %v", ok)
@@ -212,22 +213,22 @@ func TestSparseArrayCopy(t *testing.T) {
 
 func BenchmarkGet(b *testing.B) {
 	a := new(Array256[int])
-	for i := range uint8(10) {
+	for i := uint8(0); i < uint8(10); i++ {
 		a.InsertAt(i*2, int(i))
 	}
 
 	b.Run("Get present", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_, _ = a.Get(10)
 		}
 	})
 	b.Run("Get absent", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_, _ = a.Get(11)
 		}
 	})
 	b.Run("MustGet", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_ = a.MustGet(10)
 		}
 	})
@@ -237,16 +238,16 @@ func BenchmarkInsertAt(b *testing.B) {
 	b.Run("Overwrite", func(b *testing.B) {
 		a := new(Array256[int])
 		a.InsertAt(100, 100)
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			_, _ = a.InsertAt(100, 200)
 		}
 	})
 
 	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
 		b.Run(fmt.Sprintf("Insert new %d", size), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				a := new(Array256[int])
-				for i := range size {
+				for i := 0; i < size; i++ {
 					_, _ = a.InsertAt(uint8(i), i)
 				}
 			}
@@ -257,12 +258,12 @@ func BenchmarkInsertAt(b *testing.B) {
 func BenchmarkInsertAndDeleteAt(b *testing.B) {
 	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
 		b.Run(fmt.Sprintf("Insert and Delete all %d", size), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				a := new(Array256[int])
-				for i := range size {
+				for i := 0; i < size; i++ {
 					_, _ = a.InsertAt(uint8(i), i)
 				}
-				for i := range size {
+				for i := 0; i < size; i++ {
 					_, _ = a.DeleteAt(uint8(i))
 				}
 			}

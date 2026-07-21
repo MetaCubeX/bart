@@ -5,11 +5,11 @@ package bart_test
 
 import (
 	"fmt"
-	"maps"
 	"net/netip"
 	"os"
 
 	"github.com/gaissmai/bart"
+	"github.com/gaissmai/bart/internal/maps"
 )
 
 // We use *testVal as the generic payload type V (a pointer type).
@@ -143,9 +143,10 @@ func ExampleTable_AllSorted4_rangeoverfunc() {
 		rtbl.Insert(item.cidr, item.nextHop)
 	}
 
-	for pfx, val := range rtbl.AllSorted4() {
+	rtbl.AllSorted4()(func(pfx netip.Prefix, val netip.Addr) bool {
 		fmt.Printf("%v\t%v\n", pfx, val)
-	}
+		return true
+	})
 
 	// Output:
 	// 10.0.0.0/8	9.9.9.9
@@ -167,9 +168,10 @@ func ExampleTable_Subnets_rangeoverfunc() {
 
 	cidr := netip.MustParsePrefix("0.0.0.0/1")
 
-	for pfx := range rtbl.Subnets(cidr) {
+	rtbl.Subnets(cidr)(func(pfx netip.Prefix, _ netip.Addr) bool {
 		fmt.Printf("%v\n", pfx)
-	}
+		return true
+	})
 
 	// Output:
 	// 10.0.0.0/8
@@ -188,13 +190,11 @@ func ExampleTable_Supernets_rangeoverfunc() {
 	cidr := netip.MustParsePrefix("2001:db8::/32")
 
 	counter := 0
-	for pfx := range rtbl.Supernets(cidr) {
+	rtbl.Supernets(cidr)(func(pfx netip.Prefix, _ netip.Addr) bool {
 		fmt.Printf("%v\n", pfx)
 		counter++
-		if counter >= 2 {
-			break
-		}
-	}
+		return counter < 2
+	})
 
 	// Output:
 	// 2001:db8::/32

@@ -119,40 +119,40 @@ func TestLiteIteratorsEarlyExit(t *testing.T) {
 
 	// Test All early exit
 	count := 0
-	for range tbl.All() {
+	tbl.All()(func(netip.Prefix) bool {
 		count++
-		break // early exit
-	}
+		return false // early exit
+	})
 	if count != 1 {
 		t.Errorf("expected 1, got %d", count)
 	}
 
 	// Test AllSorted early exit
 	count = 0
-	for range tbl.AllSorted() {
+	tbl.AllSorted()(func(netip.Prefix) bool {
 		count++
-		break // early exit
-	}
+		return false // early exit
+	})
 	if count != 1 {
 		t.Errorf("expected 1, got %d", count)
 	}
 
 	// Test Subnets early exit
 	count = 0
-	for range tbl.Subnets(mpp("10.0.0.0/8")) {
+	tbl.Subnets(mpp("10.0.0.0/8"))(func(netip.Prefix) bool {
 		count++
-		break
-	}
+		return false
+	})
 	if count != 1 {
 		t.Errorf("expected 1, got %d", count)
 	}
 
 	// Test Supernets early exit
 	count = 0
-	for range tbl.Supernets(mpp("10.20.0.0/16")) {
+	tbl.Supernets(mpp("10.20.0.0/16"))(func(netip.Prefix) bool {
 		count++
-		break
-	}
+		return false
+	})
 	if count != 1 {
 		t.Errorf("expected 1, got %d", count)
 	}

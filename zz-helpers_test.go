@@ -5,7 +5,6 @@ package bart
 
 import (
 	"fmt"
-	"iter"
 	"net/netip"
 	"testing"
 )
@@ -103,20 +102,16 @@ func mustPanicRangeOverFunc[V any](t *testing.T, name string, fn any) {
 	}()
 
 	switch iterFunc := fn.(type) {
-	case func() iter.Seq[netip.Prefix]:
-		for range iterFunc() {
-		}
-	case func() iter.Seq2[netip.Prefix, V]:
-		for range iterFunc() {
-		}
-	case func(netip.Prefix) iter.Seq[netip.Prefix]:
+	case func() func(yield func(netip.Prefix) bool):
+		iterFunc()(func(netip.Prefix) bool { return true })
+	case func() func(yield func(netip.Prefix, V) bool):
+		iterFunc()(func(netip.Prefix, V) bool { return true })
+	case func(netip.Prefix) func(yield func(netip.Prefix) bool):
 		pfx := mpp("1.2.3.4/32")
-		for range iterFunc(pfx) {
-		}
-	case func(netip.Prefix) iter.Seq2[netip.Prefix, V]:
+		iterFunc(pfx)(func(netip.Prefix) bool { return true })
+	case func(netip.Prefix) func(yield func(netip.Prefix, V) bool):
 		pfx := mpp("1.2.3.4/32")
-		for range iterFunc(pfx) {
-		}
+		iterFunc(pfx)(func(netip.Prefix, V) bool { return true })
 	default:
 		t.Fatalf("%s unknown iter function: %T", name, iterFunc)
 	}

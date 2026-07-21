@@ -6,8 +6,9 @@ package bitset
 import (
 	"fmt"
 	"math"
-	"slices"
 	"testing"
+
+	"github.com/gaissmai/bart/internal/slices"
 )
 
 func TestZeroValue(t *testing.T) {
@@ -61,7 +62,7 @@ func TestZeroValue(t *testing.T) {
 func TestSetClearTest(t *testing.T) {
 	t.Parallel()
 	var b BitSet256
-	for i := range 256 {
+	for i := 0; i < 256; i++ {
 		bit := uint8(i)
 		if b.Test(bit) {
 			t.Errorf("expected bit %d to be clear initially", bit)
@@ -751,7 +752,7 @@ func BenchmarkTest(b *testing.B) {
 	aa := BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	for _, i := range []uint8{64*4 - 1, 64*3 - 11, 64*2 - 11, 64*1 - 11, 1, 0} {
 		b.Run(fmt.Sprintf("Test: for %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.Test(i)
 			}
 		})
@@ -769,7 +770,7 @@ func BenchmarkIntersectsAny(b *testing.B) {
 		{},
 	} {
 		b.Run(fmt.Sprintf("Any: at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.Intersects(&bb)
 			}
 		})
@@ -779,7 +780,7 @@ func BenchmarkIntersectsAny(b *testing.B) {
 func BenchmarkUnion(b *testing.B) {
 	aa := &BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	bb := &BitSet256{0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111}
-	for b.Loop() {
+	for benchIter := 0; benchIter < b.N; benchIter++ {
 		aa.Union(bb)
 	}
 }
@@ -787,7 +788,7 @@ func BenchmarkUnion(b *testing.B) {
 func BenchmarkIntersection(b *testing.B) {
 	aa := &BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	bb := &BitSet256{0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111, 0b1111_1111_1111}
-	for b.Loop() {
+	for benchIter := 0; benchIter < b.N; benchIter++ {
 		aa.Intersection(bb)
 	}
 }
@@ -795,7 +796,7 @@ func BenchmarkIntersection(b *testing.B) {
 func BenchmarkSize(b *testing.B) {
 	aa := BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 
-	for b.Loop() {
+	for benchIter := 0; benchIter < b.N; benchIter++ {
 		aa.Size()
 	}
 }
@@ -804,7 +805,7 @@ func BenchmarkRank(b *testing.B) {
 	aa := BitSet256{0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010, 0b0000_1010_1010}
 	for _, i := range []uint8{64*4 - 1, 64*3 - 11, 64*2 - 11, 64*1 - 11, 1, 0} {
 		b.Run(fmt.Sprintf("for %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.Rank(i)
 			}
 		})
@@ -820,7 +821,7 @@ func BenchmarkIsEmpty(b *testing.B) {
 		{},
 	} {
 		b.Run(fmt.Sprintf("at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				bb.IsEmpty()
 			}
 		})
@@ -836,7 +837,7 @@ func BenchmarkFirstSet(b *testing.B) {
 		{0, 0, 0, 0},
 	} {
 		b.Run(fmt.Sprintf("FirstSet, at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				bb.FirstSet()
 			}
 		})
@@ -852,7 +853,7 @@ func BenchmarkNextSet(b *testing.B) {
 		{},
 	} {
 		b.Run(fmt.Sprintf("at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				bb.NextSet(0)
 			}
 		})
@@ -868,7 +869,7 @@ func BenchmarkIntersectionTop(b *testing.B) {
 		{0, 0, 0, 1},
 	} {
 		b.Run(fmt.Sprintf("Top: at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.IntersectionTop(&aa)
 			}
 		})
@@ -884,7 +885,7 @@ func BenchmarkLastSet(b *testing.B) {
 		{0, 0, 0, 1},
 	} {
 		b.Run(fmt.Sprintf("Last: at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.LastSet()
 			}
 		})
@@ -900,7 +901,7 @@ func BenchmarkAsSlice(b *testing.B) {
 	} {
 		b.Run(fmt.Sprintf("sparse at %d", i), func(b *testing.B) {
 			var buf [256]uint8
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.AsSlice(&buf)
 			}
 		})
@@ -914,7 +915,7 @@ func BenchmarkAsSlice(b *testing.B) {
 	} {
 		b.Run(fmt.Sprintf("dense at %d", i), func(b *testing.B) {
 			var buf [256]uint8
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				aa.AsSlice(&buf)
 			}
 		})
@@ -929,7 +930,7 @@ func BenchmarkBits(b *testing.B) {
 		{1, 1, 1, 1},
 	} {
 		b.Run(fmt.Sprintf("sparse at %d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				_ = aa.Bits()
 			}
 		})
@@ -938,14 +939,14 @@ func BenchmarkBits(b *testing.B) {
 
 func BenchmarkSet(b *testing.B) {
 	var aa BitSet256
-	for b.Loop() {
+	for benchIter := 0; benchIter < b.N; benchIter++ {
 		aa.Set(100)
 	}
 }
 
 func BenchmarkClear(b *testing.B) {
 	var aa BitSet256
-	for b.Loop() {
+	for benchIter := 0; benchIter < b.N; benchIter++ {
 		aa.Clear(100)
 	}
 }

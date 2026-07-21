@@ -4,15 +4,15 @@
 package random
 
 import (
-	"math/rand/v2"
+	"math/rand"
 	"net/netip"
 	"testing"
 )
 
 func TestPrefix(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
-	for range 100 {
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
 		pfx := Prefix(prng)
 
 		// Must be valid
@@ -33,9 +33,9 @@ func TestPrefix(t *testing.T) {
 }
 
 func TestPrefix4(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
-	for range 100 {
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
 		pfx := Prefix4(prng)
 
 		// Must be IPv4
@@ -59,9 +59,9 @@ func TestPrefix4(t *testing.T) {
 }
 
 func TestPrefix6(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
-	for range 100 {
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
 		pfx := Prefix6(prng)
 
 		// Must be IPv6
@@ -85,9 +85,9 @@ func TestPrefix6(t *testing.T) {
 }
 
 func TestIP4(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
-	for range 100 {
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
 		ip := IP4(prng)
 
 		if !ip.Is4() {
@@ -101,9 +101,9 @@ func TestIP4(t *testing.T) {
 }
 
 func TestIP6(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
-	for range 100 {
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
 		ip := IP6(prng)
 
 		if !ip.Is6() {
@@ -117,12 +117,12 @@ func TestIP6(t *testing.T) {
 }
 
 func TestIP(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
 	hasIPv4 := false
 	hasIPv6 := false
 
-	for range 100 {
+	for rangeIdx := 0; rangeIdx < 100; rangeIdx++ {
 		ip := IP(prng)
 
 		if !ip.IsValid() {
@@ -147,7 +147,7 @@ func TestIP(t *testing.T) {
 }
 
 func TestRealWorldPrefixes4(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 	n := 50
 
 	pfxs := RealWorldPrefixes4(prng, n)
@@ -188,7 +188,7 @@ func TestRealWorldPrefixes4(t *testing.T) {
 }
 
 func TestRealWorldPrefixes6(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 	n := 50
 
 	pfxs := RealWorldPrefixes6(prng, n)
@@ -236,7 +236,7 @@ func TestRealWorldPrefixes6(t *testing.T) {
 }
 
 func TestRealWorldPrefixes(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 	n := 100
 
 	pfxs := RealWorldPrefixes(prng, n)
@@ -309,13 +309,13 @@ func TestMppAcceptsCanonical(t *testing.T) {
 }
 
 func TestPrefixDistribution(t *testing.T) {
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	// Generate many prefixes and check distribution
 	ipv4Count := 0
 	ipv6Count := 0
 
-	for range 1000 {
+	for rangeIdx := 0; rangeIdx < 1000; rangeIdx++ {
 		pfx := Prefix(prng)
 		if pfx.Addr().Is4() {
 			ipv4Count++
@@ -334,7 +334,7 @@ func TestPrefixDistribution(t *testing.T) {
 }
 
 func TestRealWorldPrefixesWithSmallN(t *testing.T) {
-	prng := rand.New(rand.NewPCG(0, 0))
+	prng := rand.New(rand.NewSource(0))
 
 	// Test with n=1
 	pfxs := RealWorldPrefixes(prng, 1)
@@ -350,8 +350,8 @@ func TestRealWorldPrefixesWithSmallN(t *testing.T) {
 }
 
 func TestDeterministicWithSameSeed(t *testing.T) {
-	prng1 := rand.New(rand.NewPCG(12345, 67890))
-	prng2 := rand.New(rand.NewPCG(12345, 67890))
+	prng1 := rand.New(rand.NewSource(12345))
+	prng2 := rand.New(rand.NewSource(12345))
 
 	pfxs1 := RealWorldPrefixes(prng1, 10)
 	pfxs2 := RealWorldPrefixes(prng2, 10)

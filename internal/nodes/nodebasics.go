@@ -4,13 +4,13 @@
 package nodes
 
 import (
-	"cmp"
 	"fmt"
 	"net/netip"
 	"strconv"
 	"strings"
 
 	"github.com/gaissmai/bart/internal/art"
+	"github.com/gaissmai/bart/internal/cmp"
 )
 
 // strideLen represents the byte stride length for the multibit trie.
@@ -208,7 +208,9 @@ func CidrFromPath(path StridePath, depth int, is4 bool, idx uint8) netip.Prefix 
 	path[depth] = octet
 
 	// canonicalize
-	clear(path[depth+1:])
+	for i := range path[depth+1:] {
+		path[depth+1+i] = 0
+	}
 
 	// make ip addr from octets
 	var ip netip.Addr
@@ -245,7 +247,9 @@ func CidrForFringe(octets []byte, depth int, is4 bool, fringeByte uint8) netip.P
 	path[depth] = fringeByte
 
 	// canonicalize, fringe bit boundaries are always a multiple of a byte
-	clear(path[depth+1:])
+	for i := range path[depth+1:] {
+		path[depth+1+i] = 0
+	}
 
 	// make ip addr from octets
 	var ip netip.Addr

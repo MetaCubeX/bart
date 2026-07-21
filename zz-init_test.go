@@ -7,7 +7,7 @@ import (
 	"bufio"
 	"compress/gzip"
 	"fmt"
-	"math/rand/v2"
+	"math/rand"
 	"net/netip"
 	"os"
 	"strings"
@@ -71,7 +71,7 @@ func (t1 *tier1T) init() {
 		}
 
 		// shuffle the routes
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 		prng.Shuffle(len(t1._routes), func(i, j int) {
 			t1._routes[i], t1._routes[j] = t1._routes[j], t1._routes[i]
 		})
