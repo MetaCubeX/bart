@@ -5,13 +5,13 @@ package nodes
 
 import (
 	"bytes"
-	"maps"
 	"net/netip"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/gaissmai/bart/internal/art"
+	"github.com/gaissmai/bart/internal/maps"
+	"github.com/gaissmai/bart/internal/slices"
 	"github.com/gaissmai/bart/internal/value"
 )
 
@@ -337,12 +337,13 @@ func TestFastNode_Iterators(t *testing.T) {
 	}
 
 	count := 0
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(_ uint8, child any) bool {
 		count++
 		if child == nil {
 			t.Error("AllChildren yielded nil child")
 		}
-	}
+		return true
+	})
 	if count != len(addrs) {
 		t.Errorf("AllChildren count=%d, want %d", count, len(addrs))
 	}
@@ -888,7 +889,7 @@ func TestFastNode_OverlapsChildrenIn_BitsetPath(t *testing.T) {
 
 	n.InsertPrefix(1, 100)
 
-	for i := range uint8(20) {
+	for i := uint8(0); i < uint8(20); i++ {
 		child := &FastNode[int]{}
 		child.InsertPrefix(1, int(i))
 		o.InsertChild(i, child)

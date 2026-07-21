@@ -5,7 +5,7 @@ package bart
 
 import (
 	"fmt"
-	"math/rand/v2"
+	"math/rand"
 	"net/netip"
 	"testing"
 
@@ -22,25 +22,25 @@ func BenchmarkFullFastMatch4(b *testing.B) {
 	matchPfx4 := tier1.matchPfx4()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Contains(matchIP4)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Lookup(matchIP4)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefix(matchPfx4)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefixLPM(matchPfx4)
 		}
 	})
@@ -56,25 +56,25 @@ func BenchmarkFullFastMatch6(b *testing.B) {
 	matchPfx6 := tier1.matchPfx6()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Contains(matchIP6)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Lookup(matchIP6)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefix(matchPfx6)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefixLPM(matchPfx6)
 		}
 	})
@@ -90,25 +90,25 @@ func BenchmarkFullFastMiss4(b *testing.B) {
 	missPfx4 := tier1.missPfx4()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Contains(missIP4)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Lookup(missIP4)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefix(missPfx4)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefixLPM(missPfx4)
 		}
 	})
@@ -124,25 +124,25 @@ func BenchmarkFullFastMiss6(b *testing.B) {
 	missPfx6 := tier1.missPfx6()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Contains(missIP6)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.Lookup(missIP6)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefix(missPfx6)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			fast.LookupPrefixLPM(missPfx6)
 		}
 	})
@@ -158,25 +158,25 @@ func BenchmarkFullBartMatch4(b *testing.B) {
 	matchPfx4 := tier1.matchPfx4()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Contains(matchIP4)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Lookup(matchIP4)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefix(matchPfx4)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefixLPM(matchPfx4)
 		}
 	})
@@ -192,25 +192,25 @@ func BenchmarkFullBartMatch6(b *testing.B) {
 	matchPfx6 := tier1.matchPfx6()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Contains(matchIP6)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Lookup(matchIP6)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefix(matchPfx6)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefixLPM(matchPfx6)
 		}
 	})
@@ -226,25 +226,25 @@ func BenchmarkFullBartMiss4(b *testing.B) {
 	missPfx4 := tier1.missPfx4()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Contains(missIP4)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Lookup(missIP4)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefix(missPfx4)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefixLPM(missPfx4)
 		}
 	})
@@ -260,25 +260,25 @@ func BenchmarkFullBartMiss6(b *testing.B) {
 	missPfx6 := tier1.missPfx6()
 
 	b.Run("Contains", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Contains(missIP6)
 		}
 	})
 
 	b.Run("Lookup", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.Lookup(missIP6)
 		}
 	})
 
 	b.Run("LookupPrefix", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefix(missPfx6)
 		}
 	})
 
 	b.Run("LookupPfxLPM", func(b *testing.B) {
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			bart.LookupPrefixLPM(missPfx6)
 		}
 	})
@@ -292,14 +292,14 @@ func BenchmarkTableOverlaps4(b *testing.B) {
 	}
 
 	for i := 1; i <= 1<<20; i *= 2 {
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 		lt2 := new(Table[any])
 		for _, pfx := range random.RealWorldPrefixes4(prng, i) {
 			lt2.Insert(pfx, nil)
 		}
 
 		b.Run(fmt.Sprintf("With_%4d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				lt.Overlaps4(lt2)
 			}
 		})
@@ -314,14 +314,14 @@ func BenchmarkTableOverlaps6(b *testing.B) {
 	}
 
 	for i := 1; i <= 1<<20; i *= 2 {
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 		lt2 := new(Table[any])
 		for _, pfx := range random.RealWorldPrefixes6(prng, i) {
 			lt2.Insert(pfx, nil)
 		}
 
 		b.Run(fmt.Sprintf("With_%4d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				lt.Overlaps6(lt2)
 			}
 		})
@@ -336,14 +336,14 @@ func BenchmarkFastOverlaps4(b *testing.B) {
 	}
 
 	for i := 1; i <= 1<<20; i *= 2 {
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 		lt2 := new(Fast[any])
 		for _, pfx := range random.RealWorldPrefixes4(prng, i) {
 			lt2.Insert(pfx, nil)
 		}
 
 		b.Run(fmt.Sprintf("With_%4d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				lt.Overlaps4(lt2)
 			}
 		})
@@ -358,14 +358,14 @@ func BenchmarkFastOverlaps6(b *testing.B) {
 	}
 
 	for i := 1; i <= 1<<20; i *= 2 {
-		prng := rand.New(rand.NewPCG(42, 42))
+		prng := rand.New(rand.NewSource(42))
 		lt2 := new(Fast[any])
 		for _, pfx := range random.RealWorldPrefixes6(prng, i) {
 			lt2.Insert(pfx, nil)
 		}
 
 		b.Run(fmt.Sprintf("With_%4d", i), func(b *testing.B) {
-			for b.Loop() {
+			for benchIter := 0; benchIter < b.N; benchIter++ {
 				lt.Overlaps6(lt2)
 			}
 		})
@@ -438,7 +438,7 @@ func BenchmarkBartWorstCaseMatch4(b *testing.B) {
 			tbl.Insert(p, nil)
 		}
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP4)
 		}
 	})
@@ -451,7 +451,7 @@ func BenchmarkBartWorstCaseMatch4(b *testing.B) {
 		tbl.Insert(ipv4DefaultRoute, ipv4DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx4)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP4)
 		}
 	})
@@ -464,7 +464,7 @@ func BenchmarkBartWorstCaseMatch4(b *testing.B) {
 		tbl.Insert(ipv4DefaultRoute, ipv4DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx4)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx4)
 		}
 	})
@@ -477,7 +477,7 @@ func BenchmarkBartWorstCaseMatch4(b *testing.B) {
 		tbl.Insert(ipv4DefaultRoute, ipv4DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx4)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx4)
 		}
 	})
@@ -490,7 +490,7 @@ func BenchmarkFastWorstCaseMatch4(b *testing.B) {
 			tbl.Insert(p, nil)
 		}
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP4)
 		}
 	})
@@ -503,7 +503,7 @@ func BenchmarkFastWorstCaseMatch4(b *testing.B) {
 		tbl.Insert(ipv4DefaultRoute, ipv4DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx4)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP4)
 		}
 	})
@@ -516,7 +516,7 @@ func BenchmarkFastWorstCaseMatch4(b *testing.B) {
 		tbl.Insert(ipv4DefaultRoute, ipv4DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx4)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx4)
 		}
 	})
@@ -529,7 +529,7 @@ func BenchmarkFastWorstCaseMatch4(b *testing.B) {
 		tbl.Insert(ipv4DefaultRoute, ipv4DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx4)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx4)
 		}
 	})
@@ -544,7 +544,7 @@ func BenchmarkBartWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP4)
 		}
 	})
@@ -557,7 +557,7 @@ func BenchmarkBartWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP4)
 		}
 	})
@@ -570,7 +570,7 @@ func BenchmarkBartWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx4)
 		}
 	})
@@ -583,7 +583,7 @@ func BenchmarkBartWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx4)
 		}
 	})
@@ -598,7 +598,7 @@ func BenchmarkFastWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP4)
 		}
 	})
@@ -611,7 +611,7 @@ func BenchmarkFastWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP4)
 		}
 	})
@@ -624,7 +624,7 @@ func BenchmarkFastWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx4)
 		}
 	})
@@ -637,7 +637,7 @@ func BenchmarkFastWorstCaseMiss4(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx4) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx4)
 		}
 	})
@@ -649,7 +649,7 @@ func BenchmarkBartWorstCaseMatch6(b *testing.B) {
 			tbl.Insert(p, nil)
 		}
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP6)
 		}
 	})
@@ -662,7 +662,7 @@ func BenchmarkBartWorstCaseMatch6(b *testing.B) {
 		tbl.Insert(ipv6DefaultRoute, ipv6DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx6)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP6)
 		}
 	})
@@ -675,7 +675,7 @@ func BenchmarkBartWorstCaseMatch6(b *testing.B) {
 		tbl.Insert(ipv6DefaultRoute, ipv6DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx6)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx6)
 		}
 	})
@@ -688,7 +688,7 @@ func BenchmarkBartWorstCaseMatch6(b *testing.B) {
 		tbl.Insert(ipv6DefaultRoute, ipv6DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx6)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx6)
 		}
 	})
@@ -701,7 +701,7 @@ func BenchmarkFastWorstCaseMatch6(b *testing.B) {
 			tbl.Insert(p, nil)
 		}
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP6)
 		}
 	})
@@ -714,7 +714,7 @@ func BenchmarkFastWorstCaseMatch6(b *testing.B) {
 		tbl.Insert(ipv6DefaultRoute, ipv6DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx6)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP6)
 		}
 	})
@@ -727,7 +727,7 @@ func BenchmarkFastWorstCaseMatch6(b *testing.B) {
 		tbl.Insert(ipv6DefaultRoute, ipv6DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx6)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx6)
 		}
 	})
@@ -740,7 +740,7 @@ func BenchmarkFastWorstCaseMatch6(b *testing.B) {
 		tbl.Insert(ipv6DefaultRoute, ipv6DefaultRoute.String())
 		tbl.Delete(worstCaseProbePfx6)
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx6)
 		}
 	})
@@ -755,7 +755,7 @@ func BenchmarkBartWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP6)
 		}
 	})
@@ -768,7 +768,7 @@ func BenchmarkBartWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP6)
 		}
 	})
@@ -781,7 +781,7 @@ func BenchmarkBartWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx6)
 		}
 	})
@@ -794,7 +794,7 @@ func BenchmarkBartWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx6)
 		}
 	})
@@ -809,7 +809,7 @@ func BenchmarkFastWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Contains(worstCaseProbeIP6)
 		}
 	})
@@ -822,7 +822,7 @@ func BenchmarkFastWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.Lookup(worstCaseProbeIP6)
 		}
 	})
@@ -835,7 +835,7 @@ func BenchmarkFastWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefix(worstCaseProbePfx6)
 		}
 	})
@@ -848,7 +848,7 @@ func BenchmarkFastWorstCaseMiss6(b *testing.B) {
 
 		tbl.Delete(worstCaseProbePfx6) // delete matching prefix
 
-		for b.Loop() {
+		for benchIter := 0; benchIter < b.N; benchIter++ {
 			tbl.LookupPrefixLPM(worstCaseProbePfx6)
 		}
 	})

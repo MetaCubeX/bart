@@ -5,7 +5,6 @@ package bart
 
 import (
 	"io"
-	"iter"
 	"net/netip"
 	"sync"
 
@@ -177,7 +176,7 @@ func (l *Lite) ModifyPersist(pfx netip.Prefix, cb func(exists bool) (del bool)) 
 }
 
 // dropSeq2 converts a Seq2[netip.Prefix, V] into a Seq[netip.Prefix] by discarding the value.
-func dropSeq2[V any](seq2 iter.Seq2[netip.Prefix, V]) iter.Seq[netip.Prefix] {
+func dropSeq2[V any](seq2 func(yield func(netip.Prefix, V) bool)) func(yield func(netip.Prefix) bool) {
 	return func(yield func(netip.Prefix) bool) {
 		seq2(func(p netip.Prefix, _ V) bool {
 			return yield(p)
@@ -219,33 +218,33 @@ func (l *Lite) UnionPersist(o *Lite) *Lite {
 // IMPORTANT: Modifying the table during iteration is not allowed,
 // as this would interfere with the internal traversal and may corrupt or
 // prematurely terminate the iteration.
-func (l *Lite) All() iter.Seq[netip.Prefix] {
+func (l *Lite) All() func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.All())
 }
 
 // All4 is like [Lite.All] but only for the v4 routing table.
-func (l *Lite) All4() iter.Seq[netip.Prefix] {
+func (l *Lite) All4() func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.All4())
 }
 
 // All6 is like [Lite.All] but only for the v6 routing table.
-func (l *Lite) All6() iter.Seq[netip.Prefix] {
+func (l *Lite) All6() func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.All6())
 }
 
 // AllSorted is like [Lite.All] but the iteration is ordered in canonical
 // CIDR prefix sort order.
-func (l *Lite) AllSorted() iter.Seq[netip.Prefix] {
+func (l *Lite) AllSorted() func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.AllSorted())
 }
 
 // AllSorted4 is like [Lite.AllSorted] but only for the v4 routing table.
-func (l *Lite) AllSorted4() iter.Seq[netip.Prefix] {
+func (l *Lite) AllSorted4() func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.AllSorted4())
 }
 
 // AllSorted6 is like [Lite.AllSorted] but only for the v6 routing table.
-func (l *Lite) AllSorted6() iter.Seq[netip.Prefix] {
+func (l *Lite) AllSorted6() func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.AllSorted6())
 }
 
@@ -262,7 +261,7 @@ func (l *Lite) AllSorted6() iter.Seq[netip.Prefix] {
 //
 // The iteration can be stopped early by breaking from the range loop.
 // Returns an empty iterator if the prefix is invalid.
-func (l *Lite) Subnets(pfx netip.Prefix) iter.Seq[netip.Prefix] {
+func (l *Lite) Subnets(pfx netip.Prefix) func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.Subnets(pfx))
 }
 
@@ -286,7 +285,7 @@ func (l *Lite) Subnets(pfx netip.Prefix) iter.Seq[netip.Prefix] {
 //	for supernet := range table.Supernets(netip.MustParsePrefix("192.0.2.128/25")) {
 //	    fmt.Println("Matched covering route:", supernet)
 //	}
-func (l *Lite) Supernets(pfx netip.Prefix) iter.Seq[netip.Prefix] {
+func (l *Lite) Supernets(pfx netip.Prefix) func(yield func(netip.Prefix) bool) {
 	return dropSeq2(l.liteTable.Supernets(pfx))
 }
 

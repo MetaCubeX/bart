@@ -5,13 +5,13 @@ package nodes
 
 import (
 	"bytes"
-	"math/rand/v2"
+	"math/rand"
 	"net/netip"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/gaissmai/bart/internal/art"
+	"github.com/gaissmai/bart/internal/slices"
 	"github.com/gaissmai/bart/internal/tests/golden"
 	"github.com/gaissmai/bart/internal/tests/random"
 	"github.com/gaissmai/bart/internal/value"
@@ -203,12 +203,13 @@ func TestLiteNode_Iterators(t *testing.T) {
 
 	// AllIndices (LiteNode yields zero values)
 	count := 0
-	for _, val := range n.AllIndices() {
+	n.AllIndices()(func(_ uint8, val int) bool {
 		count++
 		if val != 0 {
 			t.Errorf("AllIndices yielded non-zero value: %d", val)
 		}
-	}
+		return true
+	})
 	if count != len(indices) {
 		t.Errorf("AllIndices count=%d, want %d", count, len(indices))
 	}
@@ -221,12 +222,13 @@ func TestLiteNode_Iterators(t *testing.T) {
 
 	// AllChildren
 	childCount := 0
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(_ uint8, child any) bool {
 		childCount++
 		if child == nil {
 			t.Error("AllChildren yielded nil child")
 		}
-	}
+		return true
+	})
 	if childCount != len(addrs) {
 		t.Errorf("AllChildren count=%d, want %d", childCount, len(addrs))
 	}
@@ -668,7 +670,7 @@ func TestLiteNode_OverlapsChildrenIn_BitsetPath(t *testing.T) {
 
 	n.InsertPrefix(1, 0)
 
-	for i := range uint8(20) {
+	for i := uint8(0); i < uint8(20); i++ {
 		child := &LiteNode[int]{}
 		child.InsertPrefix(1, 0)
 		o.InsertChild(i, child)
@@ -2016,10 +2018,10 @@ func TestLiteInsertShuffled(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs2 := slices.Clone(pfxs)
 		prng.Shuffle(len(pfxs2), func(i, j int) { pfxs2[i], pfxs2[j] = pfxs2[j], pfxs2[i] })
 
@@ -2049,10 +2051,10 @@ func TestLiteInsertPersistShuffled(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	pfxs := random.RealWorldPrefixes(prng, n)
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		pfxs2 := slices.Clone(pfxs)
 		prng.Shuffle(len(pfxs2), func(i, j int) { pfxs2[i], pfxs2[j] = pfxs2[j], pfxs2[i] })
 
@@ -2082,12 +2084,12 @@ func TestLiteDeleteCompare4(t *testing.T) {
 
 	var (
 		n         = workLoadN()
-		prng      = rand.New(rand.NewPCG(42, 42))
+		prng      = rand.New(rand.NewSource(42))
 		deleteCut = n / 2
 		probes    = 3
 	)
 
-	for range probes {
+	for rangeIdx := 0; rangeIdx < probes; rangeIdx++ {
 		all4 := random.RealWorldPrefixes4(prng, n)
 
 		// pfxs and toDelete should be non-overlapping sets
@@ -2108,9 +2110,10 @@ func TestLiteDeleteCompare4(t *testing.T) {
 		}
 
 		collect := []netip.Prefix{}
-		for pfx := range lite.allSorted4() {
+		lite.allSorted4()(func(pfx netip.Prefix, _ struct{}) bool {
 			collect = append(collect, pfx)
-		}
+			return true
+		})
 
 		if !slices.Equal(gold.AllSorted(), collect) {
 			t.Fatal("expected Equal")
@@ -2123,12 +2126,12 @@ func TestLiteDeleteCompare6(t *testing.T) {
 
 	var (
 		n         = workLoadN()
-		prng      = rand.New(rand.NewPCG(42, 42))
+		prng      = rand.New(rand.NewSource(42))
 		deleteCut = n / 2
 		probes    = 3
 	)
 
-	for range probes {
+	for rangeIdx := 0; rangeIdx < probes; rangeIdx++ {
 		all6 := random.RealWorldPrefixes6(prng, n)
 
 		// pfxs and toDelete should be non-overlapping sets
@@ -2149,9 +2152,10 @@ func TestLiteDeleteCompare6(t *testing.T) {
 		}
 
 		collect := []netip.Prefix{}
-		for pfx := range lite.allSorted6() {
+		lite.allSorted6()(func(pfx netip.Prefix, _ struct{}) bool {
 			collect = append(collect, pfx)
-		}
+			return true
+		})
 
 		if !slices.Equal(gold.AllSorted(), collect) {
 			t.Fatal("expected Equal")
@@ -2167,11 +2171,11 @@ func TestLiteDeleteShuffled4(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	deleteCut := n / 2
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		all4 := random.RealWorldPrefixes4(prng, n)
 
 		// pfxs and toDelete should be non-overlapping sets
@@ -2218,11 +2222,11 @@ func TestLiteDeleteShuffled6(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 
 	deleteCut := n / 2
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 		all6 := random.RealWorldPrefixes6(prng, n)
 
 		// pfxs and toDelete should be non-overlapping sets
@@ -2266,7 +2270,7 @@ func TestLiteDeleteIsReverseOfInsert4(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	// Insert n prefixes, then delete those same prefixes in reverse
 	// order. Each deletion should exactly undo the internal structure
 	// changes that each insert did.
@@ -2278,7 +2282,7 @@ func TestLiteDeleteIsReverseOfInsert4(t *testing.T) {
 		lite.Insert(pfx, struct{}{}, 0)
 	}
 
-	for i := range slices.Backward(pfxs) {
+	for i := len(pfxs) - 1; i >= 0; i-- {
 		lite.Delete(pfxs[i])
 	}
 
@@ -2295,7 +2299,7 @@ func TestLiteDeleteIsReverseOfInsert6(t *testing.T) {
 
 	n := workLoadN()
 
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	// Insert n prefixes, then delete those same prefixes in reverse
 	// order. Each deletion should exactly undo the internal structure
 	// changes that each insert did.
@@ -2307,7 +2311,7 @@ func TestLiteDeleteIsReverseOfInsert6(t *testing.T) {
 		lite.Insert(pfx, struct{}{}, 0)
 	}
 
-	for i := range slices.Backward(pfxs) {
+	for i := len(pfxs) - 1; i >= 0; i-- {
 		lite.Delete(pfxs[i])
 	}
 
@@ -2321,11 +2325,11 @@ func TestLiteDeleteIsReverseOfInsert6(t *testing.T) {
 
 func TestLiteDeleteButOne4(t *testing.T) {
 	t.Parallel()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	// Insert n prefixes, then delete all but one
 	n := workLoadN()
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 
 		lite := new(LiteNode[struct{}])
 		prefixes := random.RealWorldPrefixes4(prng, n)
@@ -2355,11 +2359,11 @@ func TestLiteDeleteButOne4(t *testing.T) {
 
 func TestLiteDeleteButOne6(t *testing.T) {
 	t.Parallel()
-	prng := rand.New(rand.NewPCG(42, 42))
+	prng := rand.New(rand.NewSource(42))
 	// Insert n prefixes, then delete all but one
 	n := workLoadN()
 
-	for range 10 {
+	for rangeIdx := 0; rangeIdx < 10; rangeIdx++ {
 
 		lite := new(LiteNode[struct{}])
 		prefixes := random.RealWorldPrefixes6(prng, n)

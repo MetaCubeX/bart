@@ -66,7 +66,7 @@ func ExampleLite_concurrent() {
 		defer writerWg.Done()
 		<-startSignal // Block until the starting gun fires
 
-		for range 1_000 {
+		for rangeIdx := 0; rangeIdx < 1_000; rangeIdx++ {
 			liteMutex.Lock()
 			cur := liteAtomicPtr.Load()
 
@@ -88,7 +88,7 @@ func ExampleLite_concurrent() {
 		defer writerWg.Done()
 		<-startSignal // Block until the starting gun fires
 
-		for range 1_000 {
+		for rangeIdx := 0; rangeIdx < 1_000; rangeIdx++ {
 			liteMutex.Lock()
 			cur := liteAtomicPtr.Load()
 

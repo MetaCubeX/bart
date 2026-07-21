@@ -39,7 +39,7 @@ import (
 // occupy no memory. This function uses reflection to determine the size of the
 // type safely without relying on the unsafe package.
 func IsZST[V any]() bool {
-	return reflect.TypeFor[V]().Size() == 0
+	return reflect.TypeOf((*V)(nil)).Elem().Size() == 0
 }
 
 // Equal compares two values of type V for equality.

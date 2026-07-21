@@ -15,14 +15,13 @@ package nodes
 import (
 	"fmt"
 	"io"
-	"iter"
 	"net/netip"
-	"slices"
 	"strings"
 
 	"github.com/gaissmai/bart/internal/allot"
 	"github.com/gaissmai/bart/internal/art"
 	"github.com/gaissmai/bart/internal/bitset"
+	"github.com/gaissmai/bart/internal/slices"
 	"github.com/gaissmai/bart/internal/value"
 )
 
@@ -31,23 +30,23 @@ type _NODE_TYPE[V any] struct {
 	Children struct{ bitset.BitSet256 }
 }
 
-func (n *_NODE_TYPE[V]) IsEmpty() (_ bool)                         { return }
-func (n *_NODE_TYPE[V]) PrefixCount() (_ int)                      { return }
-func (n *_NODE_TYPE[V]) ChildCount() (_ int)                       { return }
-func (n *_NODE_TYPE[V]) MustGetPrefix(uint8) (_ V)                 { return }
-func (n *_NODE_TYPE[V]) MustGetChild(uint8) (_ any)                { return }
-func (n *_NODE_TYPE[V]) InsertPrefix(uint8, V) (_ bool)            { return }
-func (n *_NODE_TYPE[V]) DeletePrefix(uint8) (_ bool)               { return }
-func (n *_NODE_TYPE[V]) GetChild(uint8) (_ any, _ bool)            { return }
-func (n *_NODE_TYPE[V]) GetPrefix(uint8) (_ V, _ bool)             { return }
-func (n *_NODE_TYPE[V]) InsertChild(uint8, any) (_ bool)           { return }
-func (n *_NODE_TYPE[V]) DeleteChild(uint8) (_ bool)                { return }
-func (n *_NODE_TYPE[V]) CloneRec(func(V) V) (_ *_NODE_TYPE[V])     { return }
-func (n *_NODE_TYPE[V]) CloneFlat(func(V) V) (_ *_NODE_TYPE[V])    { return }
-func (n *_NODE_TYPE[V]) AllIndices() (seq2 iter.Seq2[uint8, V])    { return }
-func (n *_NODE_TYPE[V]) AllChildren() (seq2 iter.Seq2[uint8, any]) { return }
-func (n *_NODE_TYPE[V]) Contains(uint8) (_ bool)                   { return }
-func (n *_NODE_TYPE[V]) LookupIdx(uint8) (_ uint8, _ V, _ bool)    { return }
+func (n *_NODE_TYPE[V]) IsEmpty() (_ bool)                                     { return }
+func (n *_NODE_TYPE[V]) PrefixCount() (_ int)                                  { return }
+func (n *_NODE_TYPE[V]) ChildCount() (_ int)                                   { return }
+func (n *_NODE_TYPE[V]) MustGetPrefix(uint8) (_ V)                             { return }
+func (n *_NODE_TYPE[V]) MustGetChild(uint8) (_ any)                            { return }
+func (n *_NODE_TYPE[V]) InsertPrefix(uint8, V) (_ bool)                        { return }
+func (n *_NODE_TYPE[V]) DeletePrefix(uint8) (_ bool)                           { return }
+func (n *_NODE_TYPE[V]) GetChild(uint8) (_ any, _ bool)                        { return }
+func (n *_NODE_TYPE[V]) GetPrefix(uint8) (_ V, _ bool)                         { return }
+func (n *_NODE_TYPE[V]) InsertChild(uint8, any) (_ bool)                       { return }
+func (n *_NODE_TYPE[V]) DeleteChild(uint8) (_ bool)                            { return }
+func (n *_NODE_TYPE[V]) CloneRec(func(V) V) (_ *_NODE_TYPE[V])                 { return }
+func (n *_NODE_TYPE[V]) CloneFlat(func(V) V) (_ *_NODE_TYPE[V])                { return }
+func (n *_NODE_TYPE[V]) AllIndices() (seq2 func(yield func(uint8, V) bool))    { return }
+func (n *_NODE_TYPE[V]) AllChildren() (seq2 func(yield func(uint8, any) bool)) { return }
+func (n *_NODE_TYPE[V]) Contains(uint8) (_ bool)                               { return }
+func (n *_NODE_TYPE[V]) LookupIdx(uint8) (_ uint8, _ V, _ bool)                { return }
 
 // ### GENERATE DELETE END ###
 
@@ -779,14 +778,20 @@ func (n *_NODE_TYPE[V]) EqualRec(o *_NODE_TYPE[V]) bool {
 		return false
 	}
 
-	for idx, nVal := range n.AllIndices() {
+	notEqual := false
+	n.AllIndices()(func(idx uint8, nVal V) bool {
 		oVal := o.MustGetPrefix(idx) // mustGet is ok, bitsets are equal
 		if !value.Equal(nVal, oVal) {
+			notEqual = true
 			return false
 		}
+		return true
+	})
+	if notEqual {
+		return false
 	}
 
-	for addr, nKid := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, nKid any) bool {
 		oKid := o.MustGetChild(addr) // mustGet is ok, bitsets are equal
 
 		switch nKid := nKid.(type) {
@@ -794,11 +799,13 @@ func (n *_NODE_TYPE[V]) EqualRec(o *_NODE_TYPE[V]) bool {
 			// oKid must also be a node
 			oKid, ok := oKid.(*_NODE_TYPE[V])
 			if !ok {
+				notEqual = true
 				return false
 			}
 
 			// compare rec-descent
 			if !nKid.EqualRec(oKid) {
+				notEqual = true
 				return false
 			}
 
@@ -806,16 +813,19 @@ func (n *_NODE_TYPE[V]) EqualRec(o *_NODE_TYPE[V]) bool {
 			// oKid must also be a leaf
 			oKid, ok := oKid.(*LeafNode[V])
 			if !ok {
+				notEqual = true
 				return false
 			}
 
 			// compare prefixes
 			if nKid.Prefix != oKid.Prefix {
+				notEqual = true
 				return false
 			}
 
 			// compare values
 			if !value.Equal(nKid.Value, oKid.Value) {
+				notEqual = true
 				return false
 			}
 
@@ -823,17 +833,24 @@ func (n *_NODE_TYPE[V]) EqualRec(o *_NODE_TYPE[V]) bool {
 			// oKid must also be a fringe
 			oKid, ok := oKid.(*FringeNode[V])
 			if !ok {
+				notEqual = true
 				return false
 			}
 
 			// compare values
 			if !value.Equal(nKid.Value, oKid.Value) {
+				notEqual = true
 				return false
 			}
 
 		default:
 			panic("logic error, wrong node type")
 		}
+
+		return true
+	})
+	if notEqual {
+		return false
 	}
 
 	return true
@@ -857,12 +874,13 @@ func (n *_NODE_TYPE[V]) DumpRec(w io.Writer, path StridePath, depth int, is4 boo
 	n.dump(w, path, depth, is4)
 
 	// node may have children, rec-descent down
-	for addr, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		if kid, ok := child.(*_NODE_TYPE[V]); ok {
 			path[depth] = addr
 			kid.DumpRec(w, path, depth+1, is4)
 		}
-	}
+		return true
+	})
 }
 
 // dump writes a human-readable representation of the node to `w`.
@@ -919,13 +937,12 @@ func (n *_NODE_TYPE[V]) dump(w io.Writer, path StridePath, depth int, is4 bool) 
 		fringeAddrs := make([]uint8, 0, cc)
 
 		// the node has recursive child nodes or path-compressed leaves
-		for addr, child := range n.AllChildren() {
+		n.AllChildren()(func(addr uint8, child any) bool {
 			allAddrs = append(allAddrs, addr)
 
 			switch child.(type) {
 			case *_NODE_TYPE[V]:
 				childAddrs = append(childAddrs, addr)
-				continue
 
 			case *FringeNode[V]:
 				fringeAddrs = append(fringeAddrs, addr)
@@ -936,7 +953,8 @@ func (n *_NODE_TYPE[V]) dump(w io.Writer, path StridePath, depth int, is4 bool) 
 			default:
 				panic("logic error, wrong node type")
 			}
-		}
+			return true
+		})
 
 		// print the children for this node.
 		fmt.Fprintf(w, "%soctets(#%d): %v\n", indent, len(allAddrs), allAddrs)
@@ -1010,7 +1028,7 @@ func (n *_NODE_TYPE[V]) DumpString(octets []uint8, depth int, is4 bool) string {
 	copy(path[:], octets)
 
 	buf := new(strings.Builder)
-	for i := range depth {
+	for i := 0; i < depth; i++ {
 		anyKid, ok := n.GetChild(path[i])
 		if !ok {
 			return fmt.Sprintf("ERROR: kid for %v[%d] is NOT set in node\n", octets, i)
@@ -1070,7 +1088,7 @@ func (n *_NODE_TYPE[V]) Stats() (s StatsT) {
 	s.Prefixes = n.PrefixCount()
 	s.Children = n.ChildCount()
 
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(_ uint8, child any) bool {
 		switch child.(type) {
 		case *_NODE_TYPE[V]:
 			s.SubNodes++
@@ -1084,7 +1102,8 @@ func (n *_NODE_TYPE[V]) Stats() (s StatsT) {
 		default:
 			panic("logic error, wrong node type")
 		}
-	}
+		return true
+	})
 
 	return s
 }
@@ -1107,7 +1126,7 @@ func (n *_NODE_TYPE[V]) StatsRec() (s StatsT) {
 	s.Leaves = 0
 	s.Fringes = 0
 
-	for _, child := range n.AllChildren() {
+	n.AllChildren()(func(_ uint8, child any) bool {
 		switch kid := child.(type) {
 		case *_NODE_TYPE[V]:
 			// rec-descent
@@ -1128,7 +1147,8 @@ func (n *_NODE_TYPE[V]) StatsRec() (s StatsT) {
 		default:
 			panic("logic error, wrong node type")
 		}
-	}
+		return true
+	})
 
 	return s
 }
@@ -1200,14 +1220,14 @@ func (n *_NODE_TYPE[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth i
 	// prefixes:
 	// for all idx's (prefixes mapped by baseIndex) in this node
 	// do a longest-prefix-match
-	for idx, val := range n.AllIndices() {
+	n.AllIndices()(func(idx uint8, val V) bool {
 		// tricky part, skip self
 		// test with next possible lpm (idx>>1), it's a complete binary tree
 		nextIdx := idx >> 1
 
 		// fast skip, lpm not possible
 		if nextIdx < parentIdx {
-			continue
+			return true
 		}
 
 		// do a longest-prefix-match
@@ -1230,10 +1250,11 @@ func (n *_NODE_TYPE[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth i
 
 			directItems = append(directItems, item)
 		}
-	}
+		return true
+	})
 
 	// children:
-	for addr, child := range n.AllChildren() {
+	n.AllChildren()(func(addr uint8, child any) bool {
 		hostIdx := art.OctetToIdx(addr)
 
 		// do a longest-prefix-match
@@ -1271,7 +1292,8 @@ func (n *_NODE_TYPE[V]) DirectItemsRec(parentIdx uint8, path StridePath, depth i
 				panic("logic error, wrong node type")
 			}
 		}
-	}
+		return true
+	})
 
 	return directItems
 }

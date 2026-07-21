@@ -4,8 +4,6 @@
 package nodes
 
 import (
-	"iter"
-
 	"github.com/gaissmai/bart/internal/bitset"
 	"github.com/gaissmai/bart/internal/lpm"
 	"github.com/gaissmai/bart/internal/sparse"
@@ -69,7 +67,7 @@ func (n *LiteNode[V]) MustGetPrefix(idx uint8) (_ V) {
 
 // AllIndices returns an iterator over all prefix entries.
 // Each iteration yields the prefix index (uint8) and its associated value (V).
-func (n *LiteNode[V]) AllIndices() iter.Seq2[uint8, V] {
+func (n *LiteNode[V]) AllIndices() func(yield func(uint8, V) bool) {
 	var zero V
 	return func(yield func(uint8, V) bool) {
 		var buf [256]uint8
@@ -114,7 +112,7 @@ func (n *LiteNode[V]) MustGetChild(addr uint8) any {
 
 // AllChildren returns an iterator over all child nodes.
 // Each iteration yields the child's address (uint8) and the child node (any).
-func (n *LiteNode[V]) AllChildren() iter.Seq2[uint8, any] {
+func (n *LiteNode[V]) AllChildren() func(yield func(uint8, any) bool) {
 	return func(yield func(addr uint8, child any) bool) {
 		var buf [256]uint8
 		addrs := n.Children.AsSlice(&buf)
